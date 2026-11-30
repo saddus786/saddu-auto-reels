@@ -1,0 +1,8 @@
+{
+  "format": "landscape",
+  "fps": 30,
+  "recordings": {"main": "tutorial.mp4"},
+  "logo": "logo.png",
+  "palette": "palette.json",
+  "pip": []
+}

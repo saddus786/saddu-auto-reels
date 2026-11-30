@@ -1,0 +1,11 @@
+{
+  "name": "Tech Sakha",
+  "handle": "@mitrajit_22",
+  "cta": "Message ya call karo",
+  "phone": "8457999887",
+  "services": ["Websites", "Digital Marketing", "Ad Management", "Video Editing", "Graphic Design"],
+  "monogram": {"letter": "T", "color": [234, 56, 78]},
+  "logo": "logo.png",
+  "colors": {"primary": [122, 47, 208], "accent": [194, 30, 143]},
+  "notes": "Example only. Replace every value with the user's own branding. Never reuse these details for another person."
+}

@@ -1,0 +1,93 @@
+name: Saddu.com Auto Reels (Generate & Publish)
+
+on:
+  schedule:
+    # Runs 2 times daily: 11:00 AM IST (05:30 UTC) & 6:00 PM IST (12:30 UTC)
+    # For 4 reels/day (9 AM, 1 PM, 5 PM, 9 PM IST), change to: '30 3,7,11,15 * * *'
+    - cron: '30 5,12 * * *'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Test only (do NOT post to Instagram)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      custom_topic:
+        description: 'Optional custom topic (leave blank for automatic fresh topic)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install FFmpeg & Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --upgrade pip -q
+          pip install -r requirements.txt -q
+
+      - name: Generate Reel, Upload to Hostinger & Publish to Instagram
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: 'gemini-2.5-flash'
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: 'eleven_v3'
+          BRAND_NAME: 'Saddu.com'
+          BRAND_PHONE: '9953646502'
+          CONTENT_NICHE: 'Website Development, E-Commerce, SEO, WhatsApp Automation and Digital Growth for Indian Businesses'
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+          PUBLIC_REELS_URL: ${{ secrets.PUBLIC_REELS_URL }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic || '' }}
+          SKILL_DIR: '${{ github.workspace }}/tech-sakha-video-studio'
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            python3 auto_pipeline.py --dry-run
+          else
+            python3 auto_pipeline.py
+          fi
+
+      - name: Upload preview MP4 artifact (for easy download & review)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latest-saddu-reel
+          path: runs/*/out/final.mp4
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save used_topics.json so topics never repeat
+        if: success() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "Saddu Auto Reels Bot"
+          git config user.email "bot@saddu.com"
+          git add used_topics.json
+          git diff --staged --quiet || git commit -m "chore: record published reel topic"
+          git push
