@@ -393,7 +393,8 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
     html_path = proj / "reel.html"
     avatar_uri = _load_avatar_uri()
     # Dynamic autonomous mix: rotates freely between AI self-coded kinetic Reels & Infinite Canvas Camera Pan/Zoom
-    use_infinite = (RENDER_STYLE == "infinite_canvas") or (RENDER_STYLE in ("auto_mix", "auto_dynamic") and (len(used_topics) % 3 == 0))
+    import random
+    use_infinite = (RENDER_STYLE == "infinite_canvas") or (RENDER_STYLE in ("auto_mix", "auto_dynamic") and (random.random() < 0.30))
     if use_infinite:
         print(f"[{run_id}] 5/7 Building Infinite Architectural Canvas + Camera Pan & Zoom HTML...")
         html_code = build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
