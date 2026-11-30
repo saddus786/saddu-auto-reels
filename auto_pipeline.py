@@ -41,7 +41,8 @@ NICHE = os.environ.get(
     "Website Development, WhatsApp & Instagram Automation, Custom CRM, SEO & Google/AI Search Visibility, E-Commerce & Digital Marketing Automation for Indian Businesses",
 )
 CUSTOM_TOPIC = os.environ.get("CUSTOM_TOPIC", "").strip()
-VOICE_GENDER = os.environ.get("VOICE_GENDER", "male").strip().lower()
+_vg = os.environ.get("VOICE_GENDER", "auto").strip().lower()
+VOICE_GENDER = ("male" if (datetime.now().hour // 2) % 2 == 0 else "female") if _vg == "auto" else _vg
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "edge").strip().lower()
 
 

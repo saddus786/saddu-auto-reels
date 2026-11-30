@@ -27,9 +27,10 @@ on:
       voice_gender:
         description: 'Locked consistent Indian Hindi voice'
         required: false
-        default: 'male'
+        default: 'auto'
         type: choice
         options:
+          - 'auto'
           - 'male'
           - 'female'
       custom_topic:
@@ -71,7 +72,7 @@ jobs:
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
           GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
           TTS_ENGINE: 'edge'
-          VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'male' }}
+          VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'auto' }}
           BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}
           BRAND_NAME: 'Saddu.com'
           BRAND_PHONE: '9953646502'
