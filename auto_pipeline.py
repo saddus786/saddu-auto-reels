@@ -44,7 +44,15 @@ NICHE = os.environ.get(
 CUSTOM_TOPIC = os.environ.get("CUSTOM_TOPIC", "").strip()
 _vg = os.environ.get("VOICE_GENDER", "auto").strip().lower()
 VOICE_GENDER = ("male" if (datetime.now().hour // 2) % 2 == 0 else "female") if _vg == "auto" else _vg
-RENDER_STYLE = os.environ.get("RENDER_STYLE", "infinite_canvas").strip().lower()
+RENDER_STYLE = os.environ.get("RENDER_STYLE", "auto_dynamic").strip().lower()
+AVATAR_FILE = BASE_DIR / "assets" / "founder_avatar.jpg"
+
+
+def _load_avatar_uri() -> str:
+    if AVATAR_FILE.exists():
+        b64 = base64.b64encode(AVATAR_FILE.read_bytes()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}"
+    return ""
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "edge").strip().lower()
 
 
@@ -369,21 +377,23 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
     subprocess.check_call([sys.executable, str(BASE_DIR / "make_music_mix.py"), str(proj)])
 
     html_path = proj / "reel.html"
-    use_infinite = (RENDER_STYLE == "infinite_canvas") or (RENDER_STYLE == "auto_mix" and (len(used_topics) % 2 == 0))
+    avatar_uri = _load_avatar_uri()
+    # Dynamic autonomous mix: rotates freely between AI self-coded kinetic Reels & Infinite Canvas Camera Pan/Zoom
+    use_infinite = (RENDER_STYLE == "infinite_canvas") or (RENDER_STYLE in ("auto_mix", "auto_dynamic") and (len(used_topics) % 3 == 0))
     if use_infinite:
         print(f"[{run_id}] 5/7 Building Infinite Architectural Canvas + Camera Pan & Zoom HTML...")
-        html_code = build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE)
+        html_code = build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
         html_path.write_text(html_code, encoding="utf-8")
     else:
         print(f"[{run_id}] 5/7 AI Motion-Graphics Coder writing custom 1080x1920 HTML/CSS/SVG...")
         use_fallback = False
         try:
-            html_code = generate_html_reel(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE)
+            html_code = generate_html_reel(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
             html_path.write_text(html_code, encoding="utf-8")
             ok, msg = verify_html_reel(html_path, timing)
             if not ok:
                 print(f"[{run_id}] Visual check caught issue ({msg}) -> AI auto-repairing...")
-                repaired = repair_html_reel(html_code, msg)
+                repaired = repair_html_reel(html_code, msg, avatar_uri=avatar_uri)
                 html_path.write_text(repaired, encoding="utf-8")
                 ok2, msg2 = verify_html_reel(html_path, timing)
                 if not ok2:
@@ -397,7 +407,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
             print(f"[{run_id}] AI HTML generation error ({e}) -> upgrading to Infinite Canvas Engine...")
             use_fallback = True
         if use_fallback:
-            html_path.write_text(build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE), encoding="utf-8")
+            html_path.write_text(build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri), encoding="utf-8")
 
     print(f"[{run_id}] 6/7 Rendering 1080x1920 30fps MP4 via Playwright Chromium + FFmpeg...")
     final_mp4 = proj / "out" / "final.mp4"

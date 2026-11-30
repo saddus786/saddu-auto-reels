@@ -8,7 +8,7 @@ Inspired by viral Remotion/After Effects multi-agent architecture Reels:
 import json
 
 
-def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_phone: str, brand_handle: str) -> str:
+def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_phone: str, brand_handle: str, avatar_uri: str = "") -> str:
     vd = plan.get("visual_direction", {})
     # Keep Infinite Canvas super crisp (alternates bright architectural studio white/tinted or dark blueprint)
     is_dark = bool(vd.get("is_dark", False))
@@ -206,8 +206,20 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 <body>
   <div id="progress-bar"></div>
   <div id="hud">
-    <div class="hud-pill"><span class="live-dot" id="live-dot"></span><span>{brand_name} • 📞 {brand_phone}</span></div>
-    <div class="hud-pill" id="hud-tag" style="background:{acc1};">01 // HOOK</div>
+    <div class="hud-pill" style="padding:10px 24px 10px 10px;">
+      <img src="{avatar_uri}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid {acc2};" alt="Founder">
+      <div style="line-height:1.15;">
+        <div style="font-size:23px;font-weight:900;">{brand_name}</div>
+        <div style="font-size:15px;color:#94a3b8;font-weight:700;">{brand_handle}</div>
+      </div>
+    </div>
+    <div class="hud-pill" id="call-pill" style="background:#16a34a;border-color:#4ade80;padding:12px 24px;">
+      <span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;">
+        <span id="call-wave" style="position:absolute;inset:-4px;border-radius:50%;border:3px solid #bbf7d0;opacity:0.8;"></span>
+        <svg id="call-icon" width="26" height="26" viewBox="0 0 24 24" fill="#ffffff"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+      </span>
+      <span style="font-size:26px;font-weight:900;letter-spacing:1px;">{brand_phone}</span>
+    </div>
   </div>
 
   <div id="viewport">
@@ -253,7 +265,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 1 (Top Left): PROBLEM / LEAK DETECTOR -->
       <div class="node" id="node-1" style="left:310px; top:930px; width:620px; height:500px;">
-        <div class="node-title"><span style="color:{accent_warm};">01 • Leak Detector</span><span class="badge-done" id="done-1">FIXED ✓</span></div>
+        <div class="node-title"><span style="color:{accent_warm};">Leak Detector</span><span class="badge-done" id="done-1">FIXED ✓</span></div>
         <div id="n1-head" style="font-size:26px;font-weight:900;margin-bottom:16px;"></div>
         <div id="n1-rows"></div>
         <div style="margin-top:16px;background:rgba(239,68,68,0.14);border:2px solid #ef4444;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
@@ -264,7 +276,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 2 (Top Center): AI SOLUTION ENGINE -->
       <div class="node" id="node-2" style="left:990px; top:930px; width:620px; height:500px;">
-        <div class="node-title"><span style="color:{acc1};">02 • {brand_name} AI</span><span class="badge-done" id="done-2">ACTIVE ✓</span></div>
+        <div class="node-title"><span style="color:{acc1};">{brand_name} AI</span><span class="badge-done" id="done-2">ACTIVE ✓</span></div>
         <div id="n2-head" style="font-size:26px;font-weight:900;margin-bottom:16px;"></div>
         <div id="n2-rows"></div>
         <div style="display:flex;gap:14px;margin-top:16px;">
@@ -276,7 +288,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 3 (Top Right): GROWTH & ROI CURVE -->
       <div class="node" id="node-3" style="left:1670px; top:930px; width:620px; height:500px;">
-        <div class="node-title"><span style="color:{accent_purple};">03 • Revenue Surge</span><span class="badge-done" id="done-3">3X ROI ✓</span></div>
+        <div class="node-title"><span style="color:{accent_purple};">Revenue Surge</span><span class="badge-done" id="done-3">3X ROI ✓</span></div>
         <div id="n3-head" style="font-size:26px;font-weight:900;margin-bottom:10px;"></div>
         <svg width="556" height="175" viewBox="0 0 556 175" style="margin:6px 0 12px;">
           <path d="M 20 155 Q 150 140, 260 95 T 535 20" stroke="{border_c}" stroke-width="8" fill="none" stroke-linecap="round"/>
@@ -287,7 +299,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 4 (Bottom Left): AUTO CRM PIPELINE -->
       <div class="node" id="node-4" style="left:310px; top:1570px; width:620px; height:440px;">
-        <div class="node-title"><span style="color:{accent_amber};">04 • Auto Pipeline</span><span class="badge-done" id="done-4">DONE ✓</span></div>
+        <div class="node-title"><span style="color:{accent_amber};">Auto Pipeline</span><span class="badge-done" id="done-4">DONE ✓</span></div>
         <div class="mini-row"><span>1. Instant Capture</span><span style="color:{acc2};">24/7 ON</span></div>
         <div class="mini-row"><span>2. Auto Follow-up</span><span style="color:{acc1};">&lt; 2 SEC</span></div>
         <div class="mini-row"><span>3. Booking &amp; Payment</span><span style="color:{accent_purple};">AUTO</span></div>
@@ -296,7 +308,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 5 (Bottom Center): COMMENT-TO-DM TRIGGER -->
       <div class="node" id="node-5" style="left:990px; top:1570px; width:620px; height:440px;">
-        <div class="node-title"><span style="color:{acc2};">05 • Instant DM Trigger</span><span class="badge-done" id="done-5">SENT ✓</span></div>
+        <div class="node-title"><span style="color:{acc2};">Instant DM Trigger</span><span class="badge-done" id="done-5">SENT ✓</span></div>
         <div style="font-size:24px;color:{txt2};font-weight:800;margin-bottom:14px;">COMMENT KEYWORD BELOW 👇</div>
         <div style="background:{card_sub};border:4px solid {acc1};border-radius:999px;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
           <span id="typed-kw" style="font-size:38px;font-weight:900;color:{acc1};"></span>
@@ -309,7 +321,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
       <!-- Node 6 (Bottom Right): ALL-CHANNEL SYNC -->
       <div class="node" id="node-6" style="left:1670px; top:1570px; width:620px; height:440px;">
-        <div class="node-title"><span style="color:{acc1};">06 • 24x7 Growth</span><span class="badge-done" id="done-6">LIVE ✓</span></div>
+        <div class="node-title"><span style="color:{acc1};">24x7 Growth</span><span class="badge-done" id="done-6">LIVE ✓</span></div>
         <div class="mini-row"><span>Website &amp; Landing Page</span><span style="color:{acc2};">✓ READY</span></div>
         <div class="mini-row"><span>WhatsApp + IG Bot</span><span style="color:{acc2};">✓ READY</span></div>
         <div class="mini-row"><span>Custom CRM &amp; SEO</span><span style="color:{acc2};">✓ READY</span></div>
@@ -330,7 +342,7 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
 
   <!-- High-Converting Direct Sales Modal (Scene 6) -->
   <div id="cta-modal">
-    <div style="display:inline-block;background:{accent_warm};color:#fff;padding:10px 28px;border-radius:14px;font-size:26px;font-weight:900;transform:rotate(-2deg);margin-bottom:18px;">FOR YOUR BUSINESS 🚀</div>
+    <img src="{avatar_uri}" style="width:136px;height:136px;border-radius:50%;object-fit:cover;border:5px solid {acc2};box-shadow:0 14px 34px rgba(16,185,129,0.35);margin-bottom:14px;" alt="Founder"><br><div style="display:inline-block;background:{accent_warm};color:#fff;padding:10px 28px;border-radius:14px;font-size:26px;font-weight:900;transform:rotate(-2deg);margin-bottom:18px;">FOR YOUR BUSINESS 🚀</div>
     <div style="font-size:74px;font-weight:900;color:#0f172a;line-height:1.05;">{brand_name}</div>
     <div style="font-size:26px;color:#475569;font-weight:800;margin:12px 0 22px;">Websites • WhatsApp Auto • CRM • SEO</div>
     <div style="font-size:84px;font-weight:900;color:{acc1};letter-spacing:2px;margin-bottom:28px;">{brand_phone}</div>
@@ -410,7 +422,10 @@ function formatSub(txt) {{
 window.renderFrame = function(t) {{
   const dur = Math.max(1, DATA.duration_s);
   document.getElementById("progress-bar").style.width = `${{clamp((t / dur) * 100, 0, 100)}}%`;
-  document.getElementById("live-dot").style.opacity = String(0.55 + 0.45 * Math.sin(t * 7));
+  const ringPhase = (t * 2.2) % 1;
+  document.getElementById("call-icon").style.transform = `rotate(${{Math.sin(t * 24) * 15}}deg)`;
+  document.getElementById("call-wave").style.transform = `scale(${{0.85 + ringPhase * 0.85}})`;
+  document.getElementById("call-wave").style.opacity = String(1 - ringPhase);
 
   // Animate flowing dashed connectors continuously
   const dashOff = -(t * 75);
@@ -424,7 +439,7 @@ window.renderFrame = function(t) {{
   const sc = DATA.scenes[idx];
   const sDur = Math.max(0.2, sc.end_s - sc.start_s);
   const p = clamp((t - sc.start_s) / sDur, 0, 1);
-  document.getElementById("hud-tag").textContent = sc.tag;
+  // Clean HUD: ringing call pill always visible
 
   // Smooth Camera Pan & Zoom between previous scene and current scene (0.65s glide)
   const prevCam = CAM[Math.max(0, idx - 1)];

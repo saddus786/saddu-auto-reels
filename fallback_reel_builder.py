@@ -4,7 +4,7 @@ the AI Creative Director's chosen palette, theme, UI widgets, and Devanagari+Eng
 import json
 
 
-def build_fallback_html(plan: dict, timing: dict, brand_name: str, brand_phone: str, brand_handle: str) -> str:
+def build_fallback_html(plan: dict, timing: dict, brand_name: str, brand_phone: str, brand_handle: str, avatar_uri: str = "") -> str:
     vd = plan.get("visual_direction", {})
     is_dark = bool(vd.get("is_dark", False))
     bg1 = vd.get("bg_primary", "#0b1222" if is_dark else "#f4f7ff")
@@ -152,8 +152,14 @@ def build_fallback_html(plan: dict, timing: dict, brand_name: str, brand_phone: 
   <div class="orb orb1" id="orb1"></div>
   <div class="orb orb2" id="orb2"></div>
   <div class="hud">
-    <div class="pill"><span class="dot"></span><span id="hud-brand">{brand_name} • 📞 {brand_phone}</span></div>
-    <div class="pill" id="hud-tag">01 // HOOK</div>
+    <div class="pill" style="padding:10px 24px 10px 10px;">
+      <img src="{avatar_uri}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid {acc2};" alt="Founder">
+      <span>{brand_name}</span>
+    </div>
+    <div class="pill" style="background:#16a34a;color:#fff;border-color:#4ade80;">
+      <svg id="fb-call-icon" width="26" height="26" viewBox="0 0 24 24" fill="#ffffff"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+      <span>{brand_phone}</span>
+    </div>
   </div>
   <div id="stage"></div>
   <div id="subtitle-wrap"><div id="subtitle"></div></div>
@@ -176,7 +182,7 @@ function renderSceneHTML(sc, p, idx, total) {{
   if (idx === total - 1) {{
     return `
       <div class="card" style="text-align:center; transform:scale(${{0.9 + 0.1*enter}}); opacity:${{enter}};">
-        <div style="width:128px;height:128px;border-radius:32px;background:{acc1};color:#fff;font-size:74px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;">${{DATA.brand_name[0]}}</div>
+        <img src="{avatar_uri}" style="width:148px;height:148px;border-radius:50%;object-fit:cover;border:5px solid {acc2};margin:0 auto 24px;display:block;" alt="Founder">
         <div style="font-size:76px;font-weight:900;margin-bottom:10px;">${{DATA.brand_name}}</div>
         <div style="font-size:28px;color:{txt2};font-weight:700;margin-bottom:28px;">Websites • WhatsApp Auto • CRM • SEO</div>
         <div style="font-size:84px;font-weight:900;color:{acc1};letter-spacing:2px;">${{DATA.brand_phone}}</div>
@@ -282,7 +288,7 @@ window.renderFrame = function(t) {{
   const dur = Math.max(0.1, sc.end_s - sc.start_s);
   const p = clamp((t - sc.start_s) / dur, 0, 1);
 
-  document.getElementById("hud-tag").textContent = sc.tag;
+  document.getElementById("fb-call-icon").style.transform = `rotate(${{Math.sin(t*24)*15}}deg)`;
   document.getElementById("stage").innerHTML = renderSceneHTML(sc, p, idx, DATA.scenes.length);
 
   let activeSub = "";
