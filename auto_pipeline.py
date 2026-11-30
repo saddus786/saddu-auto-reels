@@ -145,18 +145,33 @@ STRICT RULES:
 - Write `voiceover_hindi` and `subtitle_chunks` in natural **Devanagari Hindi + English tech words** (e.g. "क्या आपकी *Website* Google पर *NOT FOUND* दिखती है?").
 - Keep total voiceover across all 6 scenes crisp (~36 to 45 seconds total)."""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    resp = requests.post(
-        url,
-        json={
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.88},
-        },
-        timeout=90,
-    )
-    resp.raise_for_status()
-    raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(raw)
+    import time
+    models = [model, "gemini-3.6-flash", "gemini-3.5-flash"]
+    last_err = None
+    for attempt in range(3):
+        for m in models:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+                resp = requests.post(
+                    url,
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.88},
+                    },
+                    timeout=90,
+                )
+                if resp.status_code in (429, 500, 503):
+                    last_err = f"{m} HTTP {resp.status_code}"
+                    print(f"[CreativeDirector] {last_err}, retrying...")
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(raw)
+            except Exception as e:
+                last_err = f"{m} error: {e}"
+                time.sleep(4)
+    raise RuntimeError(f"Creative brief failed after retries: {last_err}")
 
 
 def _tts_single_clip(text: str, out_mp3: Path) -> None:
