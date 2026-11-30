@@ -28,7 +28,7 @@ class InstagramReelsPublisher:
             "total": data.get("config", {}).get("quota_total", 50),
         }
 
-    def create_reel_container(self, video_url: str, caption: str, share_to_feed: bool = True) -> str:
+    def create_reel_container(self, video_url: str, caption: str, share_to_feed: bool = True, cover_url: str | None = None) -> str:
         """Step 1: Create an IG Media Container for a Reel from a public HTTPS video_url."""
         url = f"{GRAPH_BASE}/{self.ig_user_id}/media"
         payload = {
@@ -38,6 +38,8 @@ class InstagramReelsPublisher:
             "share_to_feed": str(share_to_feed).lower(),
             "access_token": self.access_token,
         }
+        if cover_url:
+            payload["cover_url"] = cover_url
         resp = requests.post(url, data=payload, timeout=60)
         resp.raise_for_status()
         container_id = resp.json().get("id")
@@ -79,13 +81,13 @@ class InstagramReelsPublisher:
             raise RuntimeError(f"Failed to publish IG container: {resp.text}")
         return media_id
 
-    def publish_reel(self, video_url: str, caption: str, share_to_feed: bool = True) -> dict:
+    def publish_reel(self, video_url: str, caption: str, share_to_feed: bool = True, cover_url: str | None = None) -> dict:
         """Full 3-step Reel publish flow with quota check."""
         quota = self.check_daily_quota()
         if quota["used"] >= quota["total"]:
             raise RuntimeError(f"Daily Instagram API quota reached ({quota['used']}/{quota['total']})")
 
-        container_id = self.create_reel_container(video_url, caption, share_to_feed=share_to_feed)
+        container_id = self.create_reel_container(video_url, caption, share_to_feed=share_to_feed, cover_url=cover_url)
         self.wait_for_processing(container_id)
         media_id = self.publish_container(container_id)
         return {"media_id": media_id, "container_id": container_id, "quota": quota}

@@ -1,4 +1,4 @@
-name: Saddu.com Smart-Icon Luxury AI Reels v7
+name: Saddu.com All-in-One Growth Suite v8
 
 on:
   schedule:
@@ -99,6 +99,11 @@ jobs:
           PUBLIC_REELS_URL: ${{ secrets.PUBLIC_REELS_URL }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic || '' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
@@ -114,6 +119,7 @@ jobs:
           name: latest-saddu-growth-reel-v3
           path: |
             runs/*/out/final.mp4
+            runs/*/out/cover.jpg
             runs/*/reel.html
             runs/*/plan.json
             ig_audit_report.json
@@ -125,7 +131,7 @@ jobs:
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
-          git add used_topics.json used_themes.json
+          git add used_topics.json used_themes.json performance_log.json
           [ -f ig_audit_report.json ] && git add ig_audit_report.json || true
           git diff --staged --quiet || git commit -m "chore: update published topics, themes & IG audit"
           git push

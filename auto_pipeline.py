@@ -32,6 +32,8 @@ from studio_engines import (
 )
 from render_html_reel import verify_html_reel, render_html_to_mp4
 from instagram_publisher import InstagramReelsPublisher
+from cover_generator import generate_reel_cover
+from social_cross_poster import publish_facebook_reel, publish_youtube_short
 
 load_dotenv()
 
@@ -39,6 +41,7 @@ BASE_DIR = Path(__file__).resolve().parent
 TOPICS_FILE = BASE_DIR / "used_topics.json"
 THEMES_FILE = BASE_DIR / "used_themes.json"
 AUDIT_FILE = BASE_DIR / "ig_audit_report.json"
+PERF_LOG_FILE = BASE_DIR / "performance_log.json"
 
 BRAND_NAME = os.environ.get("BRAND_NAME", "Saddu.com")
 BRAND_PHONE = os.environ.get("BRAND_PHONE", "9953646502")
@@ -372,7 +375,33 @@ def upload_to_hostinger_ftp(local_mp4: Path, filename: str) -> str:
     return f"{public_base}/{filename}"
 
 
-def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
+def delete_from_hostinger_ftp(filenames: list[str]) -> None:
+    """Auto-deletes published MP4 & cover JPG from Hostinger FTP so storage stays 0 MB."""
+    try:
+        host = os.environ["FTP_HOST"]
+        port = int(os.environ.get("FTP_PORT") or "21")
+        user = os.environ["FTP_USER"]
+        passwd = os.environ["FTP_PASS"]
+        remote_dir = (os.environ.get("FTP_REMOTE_DIR") or "/public_html/reels").strip("/")
+        ftp = ftplib.FTP()
+        ftp.connect(host, port, timeout=45)
+        ftp.login(user, passwd)
+        ftp.set_pasv(True)
+        for part in remote_dir.split("/"):
+            if part:
+                ftp.cwd(part)
+        for fn in filenames:
+            try:
+                ftp.delete(fn)
+                print(f"[FTP Cleanup] Deleted {fn} from Hostinger (storage stays clean!)")
+            except Exception as e:
+                print(f"[FTP Cleanup] Could not delete {fn}: {e}")
+        ftp.quit()
+    except Exception as e:
+        print(f"[FTP Cleanup] Skipped ({e})")
+
+
+def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | None = None) -> dict:
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:6]
     proj = BASE_DIR / "runs" / run_id
     proj.mkdir(parents=True, exist_ok=True)
@@ -416,6 +445,9 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
             chosen_engine = "google_search_radar"
         elif ("whatsapp" in topic_l or "clinic" in topic_l or "booking" in topic_l) and "blueprint_whatsapp" in pool:
             chosen_engine = "blueprint_whatsapp"
+        elif audit_report and audit_report.get("winning_engine") in pool and random.random() < 0.45:
+            chosen_engine = audit_report["winning_engine"]
+            print(f"[{run_id}] 7-Day Tuner boosted winning engine -> {chosen_engine}")
         else:
             chosen_engine = random.choice(pool)
     theme_name = chosen_engine
@@ -425,36 +457,65 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
 
     print(f"[{run_id}] 6/7 Rendering 1080x1920 30fps MP4 via Playwright Chromium + FFmpeg...")
     final_mp4 = proj / "out" / "final.mp4"
+    cover_jpg = proj / "out" / "cover.jpg"
     render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
+    generate_reel_cover(plan, cover_jpg, BRAND_NAME, BRAND_PHONE, avatar_uri=avatar_uri)
 
     if dry_run:
         _append_list(TOPICS_FILE, plan["topic"])
         _append_list(THEMES_FILE, theme_name)
-        print(f"[{run_id}] DRY RUN complete! Saved topic & engine ({theme_name}). Preview MP4: {final_mp4}")
+        print(f"[{run_id}] DRY RUN complete! Saved topic & engine ({theme_name}). MP4 + Cover ready.")
         return {"run_id": run_id, "topic": plan["topic"], "theme": theme_name, "local_mp4": str(final_mp4)}
 
-    print(f"[{run_id}] 7/7 Uploading MP4 to Hostinger FTP & publishing live to Instagram...")
-    video_url = upload_to_hostinger_ftp(final_mp4, f"reel_{run_id}.mp4")
-    print(f"[{run_id}] Public MP4 URL: {video_url}")
+    print(f"[{run_id}] 7/7 Uploading MP4 & Branded Cover to Hostinger FTP...")
+    mp4_name, cov_name = f"reel_{run_id}.mp4", f"cover_{run_id}.jpg"
+    video_url = upload_to_hostinger_ftp(final_mp4, mp4_name)
+    cover_url = upload_to_hostinger_ftp(cover_jpg, cov_name)
+    print(f"[{run_id}] Public URLs ready -> MP4: {video_url} | Cover: {cover_url}")
+
     pub = InstagramReelsPublisher()
-    result = pub.publish_reel(video_url=video_url, caption=plan["caption"])
+    result = pub.publish_reel(video_url=video_url, caption=plan["caption"], cover_url=cover_url)
+    print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
+
+    # Cross-post same MP4 to Facebook Reels + YouTube Shorts (gracefully skips if optional secrets unset)
+    publish_facebook_reel(video_url=video_url, caption=plan["caption"])
+    publish_youtube_short(local_mp4=final_mp4, title=f"{plan['topic']} | {BRAND_NAME}", description=plan["caption"])
+
+    # Auto-delete MP4 & Cover from Hostinger FTP so storage stays clean!
+    delete_from_hostinger_ftp([mp4_name, cov_name])
+
+    # Record performance metadata for 7-day self-tuning
     _append_list(TOPICS_FILE, plan["topic"])
     _append_list(THEMES_FILE, theme_name)
-    print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
+    perf_entries = _load_list(PERF_LOG_FILE)
+    perf_entries.append({
+        "media_id": str(result["media_id"]),
+        "topic": plan["topic"],
+        "engine": theme_name,
+        "voice_gender": VOICE_GENDER,
+        "cta_keyword": plan.get("cta_keyword", "AUTO"),
+        "published_at": datetime.now().isoformat(),
+    })
+    PERF_LOG_FILE.write_text(json.dumps(perf_entries[-300:], ensure_ascii=False, indent=2), encoding="utf-8")
     return {"run_id": run_id, "topic": plan["topic"], "theme": theme_name, "video_url": video_url, **result}
 
 
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
     batch = max(1, min(5, int(os.environ.get("BATCH_COUNT", "1"))))
-    report = run_instagram_audit(AUDIT_FILE)
+    report = run_instagram_audit(AUDIT_FILE, PERF_LOG_FILE)
+    if _vg == 'auto' and report.get('winning_voice') in ('male', 'female'):
+        import random
+        if random.random() < 0.65:
+            VOICE_GENDER = report['winning_voice']
+            print(f'[7-Day Tuner] Boosted winning voice -> {VOICE_GENDER}')
     audit_notes = summarize_audit_for_prompt(report)
     import time
     for b in range(batch):
         print(f"\n=== Batch Reel {b + 1}/{batch} ===")
         for retry in range(1, 4):
             try:
-                run_once(dry_run=dry, audit_notes=audit_notes)
+                run_once(dry_run=dry, audit_notes=audit_notes, audit_report=report)
                 break
             except Exception as e:
                 print(f"[Auto-Recovery] Attempt {retry}/3 failed: {e}")

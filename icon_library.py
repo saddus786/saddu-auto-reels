@@ -126,12 +126,23 @@ KEYWORD_MAP = [
 ]
 
 
+import re
+
 def detect_scene_icons(text: str, max_icons: int = 3) -> list[dict]:
     """Matches exact spoken Hindi/English concepts to crisp multi-color SVG icons."""
     low = (text or "").lower()
     found = []
     for key, words in KEYWORD_MAP:
-        if any(w in low for w in words):
+        matched = False
+        for w in words:
+            if w.isascii() and len(w) <= 4:
+                if re.search(rf"\b{re.escape(w)}\b", low):
+                    matched = True
+                    break
+            elif w in low:
+                matched = True
+                break
+        if matched:
             label, svg = ICONS[key]
             found.append({"key": key, "label": label, "svg": svg})
             if len(found) >= max_icons:

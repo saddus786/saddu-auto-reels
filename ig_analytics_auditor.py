@@ -12,7 +12,7 @@ GRAPH_BASE = "https://graph.facebook.com/v21.0"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
-def run_instagram_audit(out_path: Path) -> dict:
+def run_instagram_audit(out_path: Path, perf_log_path: Path | None = None) -> dict:
     """Audits recent published Instagram Reels and writes ig_audit_report.json."""
     ig_user_id = os.environ.get("IG_USER_ID", "").strip()
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
@@ -102,9 +102,31 @@ def run_instagram_audit(out_path: Path) -> dict:
         reverse=True,
     )
 
+    # 7-Day Performance Tuning: correlate live IG metrics with engine & voice_gender from performance_log.json
+    perf_map = {}
+    if perf_log_path and perf_log_path.exists():
+        try:
+            for entry in json.loads(perf_log_path.read_text(encoding="utf-8")):
+                if entry.get("media_id"):
+                    perf_map[str(entry["media_id"])] = entry
+        except Exception:
+            pass
+    eng_scores, voice_scores = {}, {}
+    for r in reels:
+        meta = perf_map.get(str(r["id"]))
+        if meta:
+            if meta.get("engine"):
+                eng_scores.setdefault(meta["engine"], []).append(r["viral_score"])
+            if meta.get("voice_gender"):
+                voice_scores.setdefault(meta["voice_gender"], []).append(r["viral_score"])
+    winning_engine = max(eng_scores.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0] if eng_scores else None
+    winning_voice = max(voice_scores.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0] if voice_scores else None
+
     report = {
         "audited_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
         "total_reels_audited": len(reels),
+        "winning_engine": winning_engine,
+        "winning_voice": winning_voice,
         "top_reels": reels[:5],
         "weakest_reels": reels[-3:] if len(reels) >= 4 else [],
         "best_posting_hours_ist": [f"{h:02d}:00 IST (avg score {sc})" for h, sc in best_hours[:4]],
