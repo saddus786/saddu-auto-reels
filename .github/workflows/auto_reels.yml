@@ -1,9 +1,8 @@
-name: Saddu.com Auto Reels (Generate & Publish)
+name: Saddu.com Autonomous AI Reels v2 (Generate & Publish)
 
 on:
   schedule:
     # Runs 2 times daily: 11:00 AM IST (05:30 UTC) & 6:00 PM IST (12:30 UTC)
-    # For 4 reels/day (9 AM, 1 PM, 5 PM, 9 PM IST), change to: '30 3,7,11,15 * * *'
     - cron: '30 5,12 * * *'
 
   workflow_dispatch:
@@ -21,6 +20,14 @@ on:
         required: false
         default: ''
         type: string
+      voice_gender:
+        description: 'Hindi voiceover style'
+        required: false
+        default: 'male'
+        type: choice
+        options:
+          - 'male'
+          - 'female'
 
 permissions:
   contents: write
@@ -40,23 +47,26 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install FFmpeg & Python dependencies
+      - name: Install FFmpeg, Devanagari Fonts & Playwright Chromium
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
+          fc-cache -f
           pip install --upgrade pip -q
           pip install -r requirements.txt -q
+          playwright install chromium
 
-      - name: Generate Reel, Upload to Hostinger & Publish to Instagram
+      - name: Generate Autonomous AI Reel, Upload to Hostinger & Publish
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-          ELEVENLABS_MODEL_ID: 'eleven_multilingual_v2'
+          GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
+          GEMINI_TTS_MODEL: 'gemini-3.8-flash-tts'
+          VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'male' }}
           BRAND_NAME: 'Saddu.com'
           BRAND_PHONE: '9953646502'
-          CONTENT_NICHE: 'Website Development, E-Commerce, SEO, WhatsApp Automation and Digital Growth for Indian Businesses'
+          BRAND_HANDLE: '@saddu.com'
+          CONTENT_NICHE: 'Website Development, WhatsApp & Instagram Automation, Custom CRM, SEO & Google/AI Search Visibility, E-Commerce & Digital Marketing Automation for Indian Businesses'
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
           FTP_USER: ${{ secrets.FTP_USER }}
@@ -66,7 +76,6 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic || '' }}
-          SKILL_DIR: '${{ github.workspace }}/tech-sakha-video-studio'
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python3 auto_pipeline.py --dry-run
@@ -74,20 +83,23 @@ jobs:
             python3 auto_pipeline.py
           fi
 
-      - name: Upload preview MP4 artifact (for easy download & review)
+      - name: Upload preview MP4 & generated HTML (for easy review)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: latest-saddu-reel
-          path: runs/*/out/final.mp4
+          name: latest-saddu-autonomous-reel
+          path: |
+            runs/*/out/final.mp4
+            runs/*/reel.html
+            runs/*/plan.json
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Save used_topics.json so topics never repeat
+      - name: Save used_topics.json & used_themes.json so Reels never repeat
         if: success() && github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
-          git add used_topics.json
-          git diff --staged --quiet || git commit -m "chore: record published reel topic"
+          git add used_topics.json used_themes.json
+          git diff --staged --quiet || git commit -m "chore: record published reel topic & theme"
           git push
