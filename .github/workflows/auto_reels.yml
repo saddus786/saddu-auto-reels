@@ -1,4 +1,4 @@
-name: Saddu.com Autonomous AI Reels v3 (Growth Engine)
+name: Saddu.com Infinite Canvas AI Reels v4
 
 on:
   schedule:
@@ -33,6 +33,15 @@ on:
           - 'auto'
           - 'male'
           - 'female'
+      render_style:
+        description: 'Visual animation style'
+        required: false
+        default: 'infinite_canvas'
+        type: choice
+        options:
+          - 'infinite_canvas'
+          - 'auto_mix'
+          - 'ai_custom'
       custom_topic:
         description: 'Optional custom topic (leave blank for automatic viral trend)'
         required: false
@@ -73,6 +82,7 @@ jobs:
           GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
           TTS_ENGINE: 'edge'
           VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'auto' }}
+          RENDER_STYLE: ${{ github.event.inputs.render_style || 'auto_mix' }}
           BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}
           BRAND_NAME: 'Saddu.com'
           BRAND_PHONE: '9953646502'

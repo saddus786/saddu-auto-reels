@@ -1,10 +1,9 @@
-"""AI Motion-Graphics Coder v3.5 (High-Engagement Full-Animation Engine):
-Forces non-stop kinetic 30fps animations on every frame (3D float, animated SVG cursors,
-live typing, drawing charts, red stamp slams, confetti bursts & kinetic Devanagari subtitles)."""
+"""AI Motion-Graphics Coder v3: Prompts Gemini to write a bold, zero-template,
+high-converting 1080x1920 HTML/CSS/SVG Reel with full-canvas UI, persistent phone trust bar,
+deterministic window.renderFrame(t) scene switching, and Devanagari+English subtitles."""
 import os
 import re
 import json
-import time
 import requests
 
 
@@ -24,32 +23,25 @@ def _call_gemini_text(prompt: str, temperature: float = 0.72) -> str:
     models = [
         os.environ.get("GEMINI_CODE_MODEL", "gemini-3.5-flash-lite"),
         "gemini-3.6-flash",
-        "gemini-3.5-flash",
     ]
     last_err = None
-    for attempt in range(3):
-        for model in models:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-                resp = requests.post(
-                    url,
-                    json={
-                        "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"temperature": temperature, "maxOutputTokens": 16384},
-                    },
-                    timeout=150,
-                )
-                if resp.status_code in (429, 500, 503):
-                    last_err = f"{model} HTTP {resp.status_code}"
-                    time.sleep(5 * (attempt + 1))
-                    continue
-                if resp.status_code != 200:
-                    last_err = f"{model} HTTP {resp.status_code}: {resp.text[:180]}"
-                    continue
-                return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            except Exception as e:
-                last_err = f"{model} error: {e}"
-                time.sleep(3)
+    for model in models:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            resp = requests.post(
+                url,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": temperature, "maxOutputTokens": 16384},
+                },
+                timeout=150,
+            )
+            if resp.status_code != 200:
+                last_err = f"{model} HTTP {resp.status_code}: {resp.text[:200]}"
+                continue
+            return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception as e:
+            last_err = f"{model} error: {e}"
     raise RuntimeError(f"Gemini HTML generation failed: {last_err}")
 
 
@@ -68,10 +60,10 @@ def generate_html_reel(plan: dict, timing: dict, brand_name: str, brand_phone: s
             "subtitle_chunks": st["chunks"],
         })
 
-    prompt = f"""You are a world-class Viral Instagram Reels Motion-Graphics Director (After Effects / Remotion level in pure HTML/CSS/SVG + JS).
-Write a SINGLE self-contained HTML file (`<!DOCTYPE html>...</html>`) for an ultra-engaging, HIGH-SALES **1080x1920 vertical Instagram Reel** for **{brand_name}** (Phone/WhatsApp: **{brand_phone}**, Handle: **{brand_handle}**).
+    prompt = f"""You are an elite Viral Motion-Graphics Director & Frontend Engineer (Remotion / After Effects quality in pure HTML/CSS/SVG).
+Write a SINGLE self-contained HTML file (`<!DOCTYPE html>...</html>`) for a high-sales **1080x1920 vertical Instagram Reel** for **{brand_name}** (Phone/WhatsApp: **{brand_phone}**, Handle: **{brand_handle}**).
 
-### VISUAL DIRECTION (UNIQUE THEME FOR THIS REEL)
+### VISUAL DIRECTION (USE THIS EXACT UNIQUE THEME)
 {json.dumps(plan["visual_direction"], ensure_ascii=False, indent=2)}
 
 ### TOPIC & CONVERSION GOALS
@@ -82,38 +74,33 @@ Write a SINGLE self-contained HTML file (`<!DOCTYPE html>...</html>`) for an ult
 ### EXACT VOICEOVER-SYNCED SCENES & TIMESTAMPS (total duration: {timing["duration_s"]:.2f}s)
 {json.dumps(scenes_spec, ensure_ascii=False, indent=2)}
 
-### MANDATORY FULL-ANIMATION & HIGH-ENGAGEMENT RULES (NEVER STATIC!):
-1. **ZERO EXTERNAL RESOURCES**: No Google Fonts, CDNs, or external images. Use:
+### CRITICAL ENGINEERING & VISUAL RULES (DO NOT VIOLATE):
+1. **ZERO EXTERNAL LINKS/FONTS**: No Google Fonts, no CDNs, no external images. Use:
    `font-family: 'Noto Sans Devanagari', 'DejaVu Sans', system-ui, sans-serif;`
-   Draw all icons, mouse cursors, WhatsApp/Google/Instagram badges, checkmarks, charts & confetti in crisp **inline SVG**.
+   Draw crisp inline SVG icons, checkmarks, cursors, charts, WhatsApp/Google/CRM badges.
 2. **EXACT CANVAS**: `html, body {{ width: 1080px; height: 1920px; margin: 0; padding: 0; overflow: hidden; }}`
-3. **100% DETERMINISTIC `window.renderFrame(t)` — NO CSS `@keyframes` FOR TIMING**:
-   - Compute ALL animations from exact `t` inside `window.renderFrame(t)` using `clamp`, `easeOutCubic`, `easeOutBack` (overshoot spring!), and `Math.sin(t * ...)`.
-   - Show ONLY the 1 active scene (`display: flex`, others `display: none`) where `t >= start_s && t < end_s` (last scene for `t >= last.start_s`).
-4. **NON-STOP KINETIC MOTION ON EVERY SINGLE FRAME (ZERO FROZEN SCREENS!)**:
-   - **Top Progress Bar (`height: 8px`)** at `top: 0` smoothly filling `0% -> 100%` across `{timing["duration_s"]:.2f}s`.
-   - **Top HUD (`top: 96px`)**: Left pill = `{brand_name} • 📞 {brand_phone}` with pulsing green live dot; Right pill = active scene tag.
-   - **Animated Background**: Floating blurred color orbs + slowly drifting subtle dot/blueprint grid reacting to `t`.
-   - **Continuous 3D Float**: Apply subtle `perspective(1200px) rotateY(${{Math.sin(t*1.8)*3.5}}deg) translateY(${{Math.sin(t*2.4)*9}}px)` to the main UI card so it feels alive every frame!
-   - **Rich Per-Scene Choreographed Animations** (filling `top: 215px` to `1470px`, width `950px`, NO big empty gaps!):
-     * **Scene 1 (HOOK)**: Big kinetic headline popping in word-by-word + main interactive UI (e.g. live typing search/notification OR fast counting number `0 -> 300%`) + dramatic **Red Stamp Slam** (`scale(2.4 -> 1.0) rotate(-10deg)` with 0.15s micro-shake!).
-     * **Scene 2 (PROBLEM)**: Animated **SVG Line/Bar Chart** drawing itself via `stroke-dashoffset` / bar height growth + animated leaking-leads counter + pulsing red `CRITICAL LOSS` alert pill.
-     * **Scene 3 (SOLUTION)**: Multi-node **Animated Flowchart / Live WhatsApp Chat** with flowing dashed SVG connector (`stroke-dashoffset` animated by `t*60`), typing dots `...` transforming into instant reply, and sequential `easeOutBack` green checkmarks.
-     * **Scene 4 (RESULTS)**: Large upward **SVG Growth Curve** with glowing moving dot along path + 3 staggered KPI cards popping in + animated fill bars (`0% -> 95%`).
-     * **Scene 5 (ENGAGE / COMMENT CTA)**: Live typing Instagram comment box (`"{plan['cta_keyword']}"` letter by letter) + **animated SVG mouse cursor** gliding onto the `Post` button, clicking it with expanding ripple circle, revealing **"✓ Instant DM Sent!"** card + **18 animated SVG confetti particles** bursting outward!
-     * **Scene 6 (CONTACT / SALES OUTRO)**: Bold **{brand_name}** monogram + huge **`{brand_phone}`** (`88px` bold) + pulsing **WhatsApp Now** & **Call Now** buttons with animated SVG cursor clicking Call/WhatsApp + services strip (`Websites • WhatsApp Auto • CRM • SEO`).
-5. **KINETIC SUBTITLE BAR (`id="subtitle"`, at `bottom: 150px`, centered, max-width `960px`)**:
-   - Find active chunk where `t >= chunk.start_s && t <= chunk.end_s + 0.08`.
-   - Animate a snappy pop-in bounce (`scale(0.88 -> 1.0)`) in the first `0.15s` of each chunk!
-   - Font size `52px`, weight `900`, crisp high-contrast pill, rendering `*keyword*` in a bright accent pill (`background: accent_primary; color: #fff; padding: 2px 16px; border-radius: 14px`).
+3. **100% DETERMINISTIC `window.renderFrame(t)` — NO CSS `@keyframes` FOR SCENE SWITCHING**:
+   - NEVER use CSS `animation:` loops to fake motion — every single scene switch, pop-in, typing effect, counter, chart fill, and subtitle MUST be computed strictly inside `window.renderFrame(t)` using exact time `t`!
+   - Show ONLY the 1 active scene (`display: flex` for active scene, `display: none` for all other 5 scenes) where `t >= start_s && t < end_s` (and last scene for `t >= last.start_s`).
+   - That guarantees all 6 scenes are visually distinct and NEVER stuck looping Scene 1!
+4. **FILL THE CANVAS BOLDLY (NO HUGE EMPTY GAPS!)**:
+   - **Top HUD (`top: 105px`)**: Left pill = `{brand_name} • 📞 {brand_phone}` (keeps phone number visible the whole Reel for direct calls!), Right pill = active scene tag (`01 // HOOK`).
+   - **Main UI Stage (`top: 230px` to `1460px`, height `1230px`, width `960px` centered)**:
+     - Make headlines BIG (`66-76px`, bold) and cards LARGE (`width: 940px`, rich layered UI, big numbers, KPI chips below the main card, live typing search/chat bars, red alert stamps, animated SVG charts, floating cursor clicks). Never leave giant blank space between the card and subtitles!
+   - **Bottom Subtitle Bar (`id="subtitle"`, at `bottom: 155px`, centered, max-width `950px`)**:
+     - MUST be visible on every frame where a chunk is active (`t >= chunk.start_s && t <= chunk.end_s + 0.08`).
+     - Font size `52px`, font-weight `900`, crisp high-contrast pill background, rendering `*keyword*` inside a vibrant accent badge (`background: accent_primary; color: #fff; padding: 2px 16px; border-radius: 14px`).
+5. **HIGH-CONVERSION ENDING**:
+   - Scene 5 (`05 // ENGAGE`): Interactive Instagram Comment box typing `"{plan['cta_keyword']}"` + Post click + Instant DM Sent preview card!
+   - Scene 6 (`06 // CONTACT`): Giant, impossible-to-miss **{brand_name}** sales card with huge **`{brand_phone}`** digits (`88px`), pulsing **WhatsApp Now** & **Call Now** buttons, and service strip (`Websites • WhatsApp Auto • CRM • SEO`).
 6. Output **ONLY** the complete `<!DOCTYPE html>...</html>` code."""
 
-    raw = _call_gemini_text(prompt, temperature=0.72)
+    raw = _call_gemini_text(prompt, temperature=0.7)
     return _extract_html(raw)
 
 
 def repair_html_reel(broken_html: str, error_msg: str) -> str:
-    prompt = f"""Fix this 1080x1920 animated HTML Reel so `window.renderFrame(t)` has ZERO JS errors, switches all 6 scenes cleanly with rich motion, and renders `#subtitle` clearly.
+    prompt = f"""Fix this 1080x1920 HTML Reel so `window.renderFrame(t)` has ZERO JS errors, switches all 6 scenes cleanly based on `t`, and displays `#subtitle` clearly.
 
 ERROR DETECTED:
 {error_msg}
