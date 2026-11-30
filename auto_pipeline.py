@@ -91,10 +91,24 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
     avoid_topics = ", ".join(used_topics[-25:]) or "None yet"
     avoid_themes = ", ".join(used_themes[-6:]) or "None yet"
 
+    import random
+    pillars = [
+        "Google & AI Search SEO (why Indian businesses are NOT FOUND on Google & ChatGPT)",
+        "Custom CRM & Lead Pipeline Automation (stop losing leads in Excel/notebooks)",
+        "High-Converting Business Website Design (mobile speed, trust & 3x inquiries)",
+        "Instagram Comment-to-DM Sales Funnel Automation (turn Reel comments into calls)",
+        "E-Commerce Website & Abandoned Cart Recovery Automation",
+        "Google Maps Local SEO Ranking (beat nearby competitors & get direct calls)",
+        "Clinic, Salon & Coaching Center Auto-Appointment Booking System",
+        "Real Estate & Agency Lead Qualification Bot (filter serious buyers automatically)",
+        "Meta/Google Ads + Landing Page Conversion System (stop wasting ad budget)",
+        "WhatsApp Business API Auto-Catalog, Order & Payment Link System",
+    ]
+    chosen_pillar = pillars[len(used_topics) % len(pillars)] if not used_topics else random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
     topic_rule = (
         f"Use this exact topic: {CUSTOM_TOPIC}."
         if CUSTOM_TOPIC
-        else f"Pick a fresh, high-converting, viral Indian business topic covering one of: {NICHE}. Do NOT repeat: {avoid_topics}."
+        else f"MUST focus specifically on this service pillar: {chosen_pillar}. Do NOT repeat any of these previous topics: {avoid_topics}."
     )
 
     prompt = f"""You are the Chief Growth & Creative Director for {BRAND_NAME} (Phone/WhatsApp: {BRAND_PHONE}), an Indian Website Development, WhatsApp/Instagram Automation, Custom CRM, SEO & Digital Marketing Automation agency.
@@ -414,7 +428,9 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
     render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
 
     if dry_run:
-        print(f"[{run_id}] DRY RUN complete! Preview MP4 saved at: {final_mp4}")
+        _append_list(TOPICS_FILE, plan["topic"])
+        _append_list(THEMES_FILE, theme_name)
+        print(f"[{run_id}] DRY RUN complete! Saved topic & theme history. Preview MP4: {final_mp4}")
         return {"run_id": run_id, "topic": plan["topic"], "theme": theme_name, "local_mp4": str(final_mp4)}
 
     print(f"[{run_id}] 7/7 Uploading MP4 to Hostinger FTP & publishing live to Instagram...")

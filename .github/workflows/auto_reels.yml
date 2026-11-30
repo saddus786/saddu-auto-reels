@@ -118,7 +118,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save topic history, theme history & IG audit report
-        if: success() && github.event.inputs.dry_run != 'true'
+        if: success()
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
