@@ -416,6 +416,16 @@ if __name__ == "__main__":
     batch = max(1, min(5, int(os.environ.get("BATCH_COUNT", "1"))))
     report = run_instagram_audit(AUDIT_FILE)
     audit_notes = summarize_audit_for_prompt(report)
+    import time
     for b in range(batch):
         print(f"\n=== Batch Reel {b + 1}/{batch} ===")
-        run_once(dry_run=dry, audit_notes=audit_notes)
+        for retry in range(1, 4):
+            try:
+                run_once(dry_run=dry, audit_notes=audit_notes)
+                break
+            except Exception as e:
+                print(f"[Auto-Recovery] Attempt {retry}/3 failed: {e}")
+                if retry == 3:
+                    raise
+                print("[Auto-Recovery] Waiting 12s and recreating Reel automatically...")
+                time.sleep(12)
