@@ -152,7 +152,7 @@ def build_fallback_html(plan: dict, timing: dict, brand_name: str, brand_phone: 
   <div class="orb orb1" id="orb1"></div>
   <div class="orb orb2" id="orb2"></div>
   <div class="hud">
-    <div class="pill"><span class="dot"></span><span id="hud-brand">{brand_name}</span></div>
+    <div class="pill"><span class="dot"></span><span id="hud-brand">{brand_name} • 📞 {brand_phone}</span></div>
     <div class="pill" id="hud-tag">01 // HOOK</div>
   </div>
   <div id="stage"></div>

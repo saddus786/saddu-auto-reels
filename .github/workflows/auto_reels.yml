@@ -1,9 +1,9 @@
-name: Saddu.com Autonomous AI Reels v2 (Generate & Publish)
+name: Saddu.com Autonomous AI Reels v3 (Growth Engine)
 
 on:
   schedule:
-    # Runs 2 times daily: 11:00 AM IST (05:30 UTC) & 6:00 PM IST (12:30 UTC)
-    - cron: '30 5,12 * * *'
+    # Runs 4 times daily at peak Indian IST hours: 10 AM, 2 PM, 6 PM, 9 PM IST (~120 Reels/month, 100% Free!)
+    - cron: '30 4,8,12,15 * * *'
 
   workflow_dispatch:
     inputs:
@@ -15,19 +15,28 @@ on:
         options:
           - 'true'
           - 'false'
-      custom_topic:
-        description: 'Optional custom topic (leave blank for automatic fresh topic)'
+      batch_count:
+        description: 'How many Reels to generate in this run (1 to 3)'
         required: false
-        default: ''
-        type: string
+        default: '1'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
       voice_gender:
-        description: 'Hindi voiceover style'
+        description: 'Locked consistent Indian Hindi voice'
         required: false
         default: 'male'
         type: choice
         options:
           - 'male'
           - 'female'
+      custom_topic:
+        description: 'Optional custom topic (leave blank for automatic viral trend)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -35,7 +44,7 @@ permissions:
 jobs:
   generate-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -56,13 +65,14 @@ jobs:
           pip install -r requirements.txt -q
           playwright install chromium
 
-      - name: Generate Autonomous AI Reel, Upload to Hostinger & Publish
+      - name: Audit IG, Hunt Trends, Render Reel & Publish
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
           GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
-          GEMINI_TTS_MODEL: 'gemini-3.8-flash-tts'
+          TTS_ENGINE: 'edge'
           VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'male' }}
+          BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}
           BRAND_NAME: 'Saddu.com'
           BRAND_PHONE: '9953646502'
           BRAND_HANDLE: '@saddu.com'
@@ -83,23 +93,24 @@ jobs:
             python3 auto_pipeline.py
           fi
 
-      - name: Upload preview MP4 & generated HTML (for easy review)
+      - name: Upload preview MP4, HTML & IG Audit Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: latest-saddu-autonomous-reel
+          name: latest-saddu-growth-reel-v3
           path: |
             runs/*/out/final.mp4
             runs/*/reel.html
             runs/*/plan.json
+            ig_audit_report.json
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Save used_topics.json & used_themes.json so Reels never repeat
+      - name: Save topic history, theme history & IG audit report
         if: success() && github.event.inputs.dry_run != 'true'
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
-          git add used_topics.json used_themes.json
-          git diff --staged --quiet || git commit -m "chore: record published reel topic & theme"
+          git add used_topics.json used_themes.json ig_audit_report.json
+          git diff --staged --quiet || git commit -m "chore: update published topics, themes & IG audit"
           git push
