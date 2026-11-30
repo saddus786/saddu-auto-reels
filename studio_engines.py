@@ -199,11 +199,11 @@ window.renderFrame = function(t) {{
   const p = clamp((t - sc.start_s) / Math.max(0.2, sc.end_s - sc.start_s), 0, 1);
 
   const iconDock = (idx < DATA.scenes.length - 1 && sc.icons && sc.icons.length)
-    ? `<div style="display:flex;justify-content:center;gap:22px;margin-bottom:6px;z-index:30;">${sc.icons.map((ic, k) => {
+    ? `<div style="display:flex;justify-content:center;gap:22px;margin-bottom:6px;z-index:30;">${{sc.icons.map((ic, k) => {{
         const ip = easeOutBack(clamp((p - k*0.12)*3.4, 0, 1));
         const bob = Math.sin(t*3.2 + k*1.4) * 6;
-        return `<div style="display:flex;align-items:center;gap:14px;background:rgba(15,23,42,0.88);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:12px 24px 12px 14px;border-radius:26px;box-shadow:0 16px 38px rgba(0,0,0,0.28);transform:scale(${ip}) translateY(${bob}px);opacity:${clamp(ip,0,1)};"><div style="width:62px;height:62px;flex-shrink:0;">${ic.svg}</div><span style="font-size:25px;font-weight:900;">${ic.label}</span></div>`;
-      }).join("")}</div>` : "";
+        return `<div style="display:flex;align-items:center;gap:14px;background:rgba(15,23,42,0.88);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:12px 24px 12px 14px;border-radius:26px;box-shadow:0 16px 38px rgba(0,0,0,0.28);transform:scale(${{ip}}) translateY(${{bob}}px);opacity:${{clamp(ip,0,1)}};"><div style="width:62px;height:62px;flex-shrink:0;">${{ic.svg}}</div><span style="font-size:25px;font-weight:900;">${{ic.label}}</span></div>`;
+      }}).join("")}}</div>` : "";
   document.getElementById("stage").innerHTML = iconDock + renderEngineScene(sc, p, idx, DATA.scenes.length, t);
 
   // Cursor & Confetti on Scene 4 (Comment CTA) & Scene 5 (Brand Outro)

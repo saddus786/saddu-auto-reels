@@ -570,13 +570,13 @@ window.renderFrame = function(t) {{
 
   // Voiceover-Synced Floating Brand Icons (Excel, WhatsApp, CRM, Voice AI, Google, App, etc.)
   const voEl = document.getElementById("vo-icons");
-  if (idx < DATA.scenes.length - 1 && sc.icons && sc.icons.length) {
-    voEl.innerHTML = sc.icons.map((ic, k) => {
+  if (idx < DATA.scenes.length - 1 && sc.icons && sc.icons.length) {{
+    voEl.innerHTML = sc.icons.map((ic, k) => {{
       const ip = easeOutBack(clamp((p - k*0.12)*3.4, 0, 1));
       const bob = Math.sin(t*3.2 + k*1.3) * 6;
-      return `<div style="display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.9);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:10px 22px 10px 12px;border-radius:24px;box-shadow:0 16px 38px rgba(0,0,0,0.32);transform:scale(${ip}) translateY(${bob}px);opacity:${clamp(ip,0,1)};"><div style="width:58px;height:58px;flex-shrink:0;">${ic.svg}</div><span style="font-size:24px;font-weight:900;">${ic.label}</span></div>`;
-    }).join("");
-  } else { voEl.innerHTML = ""; }
+      return `<div style="display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.9);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:10px 22px 10px 12px;border-radius:24px;box-shadow:0 16px 38px rgba(0,0,0,0.32);transform:scale(${{ip}}) translateY(${{bob}}px);opacity:${{clamp(ip,0,1)}};"><div style="width:58px;height:58px;flex-shrink:0;">${{ic.svg}}</div><span style="font-size:24px;font-weight:900;">${{ic.label}}</span></div>`;
+    }}).join("");
+  }} else {{ voEl.innerHTML = ""; }}
 
   // Outlined Kinetic Subtitles
   let activeSub = "", chunkP = 1;
