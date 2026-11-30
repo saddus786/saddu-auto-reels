@@ -24,6 +24,12 @@ from ig_analytics_auditor import run_instagram_audit, summarize_audit_for_prompt
 from html_generator import generate_html_reel, repair_html_reel
 from fallback_reel_builder import build_fallback_html
 from infinite_canvas_builder import build_infinite_canvas_html
+from studio_engines import (
+    build_google_search_radar_html,
+    build_dark_neon_saas_html,
+    build_blueprint_whatsapp_html,
+    build_pastel_viral_mesh_html,
+)
 from render_html_reel import verify_html_reel, render_html_to_mp4
 from instagram_publisher import InstagramReelsPublisher
 
@@ -104,7 +110,7 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
         "Meta/Google Ads + Landing Page Conversion System (stop wasting ad budget)",
         "WhatsApp Business API Auto-Catalog, Order & Payment Link System",
     ]
-    chosen_pillar = pillars[len(used_topics) % len(pillars)] if not used_topics else random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
+    chosen_pillar = random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
     topic_rule = (
         f"Use this exact topic: {CUSTOM_TOPIC}."
         if CUSTOM_TOPIC
@@ -392,37 +398,30 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
 
     html_path = proj / "reel.html"
     avatar_uri = _load_avatar_uri()
-    # Dynamic autonomous mix: rotates freely between AI self-coded kinetic Reels & Infinite Canvas Camera Pan/Zoom
     import random
-    use_infinite = (RENDER_STYLE == "infinite_canvas") or (RENDER_STYLE in ("auto_mix", "auto_dynamic") and (random.random() < 0.30))
-    if use_infinite:
-        print(f"[{run_id}] 5/7 Building Infinite Architectural Canvas + Camera Pan & Zoom HTML...")
-        html_code = build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
-        html_path.write_text(html_code, encoding="utf-8")
+    ENGINES = {
+        "google_search_radar": build_google_search_radar_html,
+        "dark_neon_saas": build_dark_neon_saas_html,
+        "blueprint_whatsapp": build_blueprint_whatsapp_html,
+        "pastel_viral_mesh": build_pastel_viral_mesh_html,
+        "infinite_canvas": build_infinite_canvas_html,
+    }
+    if RENDER_STYLE in ENGINES:
+        chosen_engine = RENDER_STYLE
     else:
-        print(f"[{run_id}] 5/7 AI Motion-Graphics Coder writing custom 1080x1920 HTML/CSS/SVG...")
-        use_fallback = False
-        try:
-            html_code = generate_html_reel(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
-            html_path.write_text(html_code, encoding="utf-8")
-            ok, msg = verify_html_reel(html_path, timing)
-            if not ok:
-                print(f"[{run_id}] Visual check caught issue ({msg}) -> AI auto-repairing...")
-                repaired = repair_html_reel(html_code, msg, avatar_uri=avatar_uri)
-                html_path.write_text(repaired, encoding="utf-8")
-                ok2, msg2 = verify_html_reel(html_path, timing)
-                if not ok2:
-                    print(f"[{run_id}] Repair failed ({msg2}) -> upgrading to Infinite Canvas Engine...")
-                    use_fallback = True
-                else:
-                    print(f"[{run_id}] AI self-repaired HTML passed visual verification ({msg2})!")
-            else:
-                print(f"[{run_id}] AI custom HTML passed visual verification ({msg})!")
-        except Exception as e:
-            print(f"[{run_id}] AI HTML generation error ({e}) -> upgrading to Infinite Canvas Engine...")
-            use_fallback = True
-        if use_fallback:
-            html_path.write_text(build_infinite_canvas_html(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri), encoding="utf-8")
+        recent = set(used_themes[-3:])
+        pool = [k for k in ENGINES.keys() if k not in recent] or list(ENGINES.keys())
+        topic_l = (plan.get("topic", "") + " " + plan.get("service_category", "")).lower()
+        if ("seo" in topic_l or "google" in topic_l or "maps" in topic_l) and "google_search_radar" in pool:
+            chosen_engine = "google_search_radar"
+        elif ("whatsapp" in topic_l or "clinic" in topic_l or "booking" in topic_l) and "blueprint_whatsapp" in pool:
+            chosen_engine = "blueprint_whatsapp"
+        else:
+            chosen_engine = random.choice(pool)
+    theme_name = chosen_engine
+    print(f"[{run_id}] 5/7 Rendering Studio Luxury Engine -> {chosen_engine} (Zero-Whitespace Full Animation)...")
+    html_code = ENGINES[chosen_engine](plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
+    html_path.write_text(html_code, encoding="utf-8")
 
     print(f"[{run_id}] 6/7 Rendering 1080x1920 30fps MP4 via Playwright Chromium + FFmpeg...")
     final_mp4 = proj / "out" / "final.mp4"
@@ -431,7 +430,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "") -> dict:
     if dry_run:
         _append_list(TOPICS_FILE, plan["topic"])
         _append_list(THEMES_FILE, theme_name)
-        print(f"[{run_id}] DRY RUN complete! Saved topic & theme history. Preview MP4: {final_mp4}")
+        print(f"[{run_id}] DRY RUN complete! Saved topic & engine ({theme_name}). Preview MP4: {final_mp4}")
         return {"run_id": run_id, "topic": plan["topic"], "theme": theme_name, "local_mp4": str(final_mp4)}
 
     print(f"[{run_id}] 7/7 Uploading MP4 to Hostinger FTP & publishing live to Instagram...")

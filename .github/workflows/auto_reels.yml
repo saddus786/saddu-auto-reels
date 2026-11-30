@@ -1,4 +1,4 @@
-name: Saddu.com Autonomous AI Reels FINAL v5
+name: Saddu.com Luxury 5-Engine AI Reels v6
 
 on:
   schedule:
@@ -40,8 +40,11 @@ on:
         type: choice
         options:
           - 'auto_dynamic'
+          - 'google_search_radar'
+          - 'dark_neon_saas'
+          - 'blueprint_whatsapp'
+          - 'pastel_viral_mesh'
           - 'infinite_canvas'
-          - 'ai_custom'
       custom_topic:
         description: 'Optional custom topic (leave blank for automatic viral trend)'
         required: false
