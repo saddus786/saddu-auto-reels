@@ -58,15 +58,18 @@ def generate_topic_and_script(used_topics: list[str]) -> dict:
 
 Return STRICT JSON only (no markdown fences) with this exact schema:
 {{
-  "topic": "Short unique topic title in English",
-  "hook_badge": "2-3 WORD UPPERCASE BADGE",
-  "hook_title": "Short punchy Hinglish hook (3-5 words)",
+  "topic": "Short punchy topic title in English (2-4 words, e.g. WhatsApp Auto Sales)",
+  "hook_badge": "2-3 WORD UPPERCASE BADGE (e.g. SALES ALERT)",
+  "hook_title": "Short punchy Hinglish hook matching Sentence 1 (3-5 words)",
+  "hook_pill": "2-3 WORD UPPERCASE PILL matching topic (e.g. 24x7 AUTO REPLIES)",
+  "problem_line": "Short Hinglish pain-point matching Sentence 2 (max 45 chars)",
+  "solution_title": "2-3 word Solution heading matching Sentence 3 (e.g. WhatsApp Automation)",
   "sentences": [
     "Sentence 1 in Devanagari Hindi (Scroll-stopping Hook)",
     "Sentence 2 in Devanagari Hindi (Pain point / Problem)",
     "Sentence 3 in Devanagari Hindi (Solution with {BRAND_NAME})",
-    "Sentence 4 in Devanagari Hindi (3 Key Benefits)",
-    "Sentence 5 in Devanagari Hindi (Growth / Result)",
+    "Sentence 4 in Devanagari Hindi (3 Key Benefits matching card_bullets)",
+    "Sentence 5 in Devanagari Hindi (Growth / Result matching growth_metrics)",
     "Sentence 6 in Devanagari Hindi (CTA with {BRAND_NAME} and {BRAND_PHONE})"
   ],
   "subs": [
@@ -78,13 +81,19 @@ Return STRICT JSON only (no markdown fences) with this exact schema:
     "Visit *{BRAND_NAME}* | ya call *{BRAND_PHONE}*!"
   ],
   "card_bullets": [
-    ["Short Title 1", "Short subtitle 1"],
-    ["Short Title 2", "Short subtitle 2"],
-    ["Short Title 3", "Short subtitle 3"]
+    ["Exact Benefit 1 from Sentence 4", "Short 3-5 word detail"],
+    ["Exact Benefit 2 from Sentence 4", "Short 3-5 word detail"],
+    ["Exact Benefit 3 from Sentence 4", "Short 3-5 word detail"]
+  ],
+  "growth_title": "2-3 word Result heading matching Sentence 5 (e.g. 3x Faster Growth!)",
+  "growth_metrics": [
+    "Exact Metric 1 matching topic (2-3 words)",
+    "Exact Metric 2 matching topic (2-3 words)",
+    "Exact Metric 3 matching topic (2-3 words)"
   ],
   "caption": "Engaging Instagram Reel caption in Hinglish with CTA ({BRAND_NAME}, {BRAND_PHONE}) and 6-8 relevant hashtags."
 }}
-Ensure len(sentences) == 6 and len(subs) == 6. Do not use em-dashes or special unicode symbols in subs."""
+Ensure len(sentences) == 6, len(subs) == 6, len(card_bullets) == 3, and len(growth_metrics) == 3. Do not use em-dashes or special unicode symbols in subs."""
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     resp = requests.post(
