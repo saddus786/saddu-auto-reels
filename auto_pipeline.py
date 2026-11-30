@@ -101,23 +101,63 @@ Ensure len(sentences) == 6 and len(subs) == 6. Do not use em-dashes or special u
 
 
 def generate_voiceover(script_text: str, out_mp3: Path) -> None:
-    """Generates punchy Hindi voiceover MP3 via ElevenLabs API."""
-    api_key = os.environ["ELEVENLABS_API_KEY"]
-    voice_id = os.environ["ELEVENLABS_VOICE_ID"]
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-    resp = requests.post(
-        url,
-        headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-        json={
-            "text": script_text,
-            "model_id": os.environ.get("ELEVENLABS_MODEL_ID", "eleven_v3"),
-            "voice_settings": {"stability": 0.5, "similarity_boost": 0.75},
-        },
-        timeout=120,
-    )
-    resp.raise_for_status()
-    out_mp3.write_bytes(resp.content)
+    """100% Free Hybrid TTS: tries Google Gemini TTS first (existing GEMINI_API_KEY),
+    then automatically falls back to Microsoft edge-tts (no API key required)."""
+    import base64
 
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    gemini_voice = os.environ.get("GEMINI_TTS_VOICE", "Kore")
+    tts_models = [
+        os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
+        "gemini-3.8-flash-lite-tts",
+    ]
+
+    if api_key:
+        for model in tts_models:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+                payload = {
+                    "contents": [{"parts": [{"text": script_text}]}],
+                    "generationConfig": {
+                        "responseModalities": ["AUDIO"],
+                        "speechConfig": {
+                            "voiceConfig": {
+                                "prebuiltVoiceConfig": {"voiceName": gemini_voice}
+                            }
+                        },
+                    },
+                }
+                resp = requests.post(url, json=payload, timeout=120)
+                if resp.status_code != 200:
+                    print(f"[TTS] {model} HTTP {resp.status_code}: {resp.text[:200]}")
+                    continue
+                part = resp.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+                audio_bytes = base64.b64decode(part["data"])
+                mime = (part.get("mimeType") or "").lower()
+                raw_path = out_mp3.with_suffix(".wav" if "wav" in mime else ".pcm")
+                raw_path.write_bytes(audio_bytes)
+                if "wav" in mime:
+                    cmd = ["ffmpeg", "-y", "-i", str(raw_path), "-codec:a", "libmp3lame", "-b:a", "192k", str(out_mp3)]
+                else:
+                    cmd = ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw_path), "-codec:a", "libmp3lame", "-b:a", "192k", str(out_mp3)]
+                subprocess.check_call(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                raw_path.unlink(missing_ok=True)
+                print(f"[TTS] Voiceover generated via {model} ({gemini_voice})")
+                return
+            except Exception as e:
+                print(f"[TTS] {model} failed ({e}), trying next...")
+
+    # 100% Free Unlimited Fallback: Microsoft Edge Neural Hindi Voice (no API key needed)
+    edge_voice = os.environ.get("EDGE_TTS_VOICE", "hi-IN-SwaraNeural")
+    print(f"[TTS] Falling back to edge-tts ({edge_voice})...")
+    subprocess.check_call([
+        "edge-tts",
+        "--voice", edge_voice,
+        "--rate=+4%",
+        "--text", script_text,
+        "--write-media", str(out_mp3),
+    ])
+    print(f"[TTS] Voiceover generated via edge-tts ({edge_voice})")
 
 def upload_to_hostinger_ftp(local_mp4: Path, filename: str) -> str:
     """Uploads rendered MP4 directly to your existing Hostinger account via FTP and returns its public HTTPS URL."""
