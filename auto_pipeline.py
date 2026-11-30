@@ -45,7 +45,7 @@ BRAND_PHONE = os.environ.get("BRAND_PHONE", "9953646502")
 BRAND_HANDLE = os.environ.get("BRAND_HANDLE", "@saddu.com")
 NICHE = os.environ.get(
     "CONTENT_NICHE",
-    "Website Development, WhatsApp & Instagram Automation, Custom CRM, SEO & Google/AI Search Visibility, E-Commerce & Digital Marketing Automation for Indian Businesses",
+    "Website Development, Custom CRM, WhatsApp & Instagram Automation, AI Chatbots, AI Voice Assistants, SEO, Mobile Apps & Full AI Business Automation",
 )
 CUSTOM_TOPIC = os.environ.get("CUSTOM_TOPIC", "").strip()
 _vg = os.environ.get("VOICE_GENDER", "auto").strip().lower()
@@ -99,16 +99,16 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
 
     import random
     pillars = [
-        "Google & AI Search SEO (why Indian businesses are NOT FOUND on Google & ChatGPT)",
-        "Custom CRM & Lead Pipeline Automation (stop losing leads in Excel/notebooks)",
-        "High-Converting Business Website Design (mobile speed, trust & 3x inquiries)",
-        "Instagram Comment-to-DM Sales Funnel Automation (turn Reel comments into calls)",
-        "E-Commerce Website & Abandoned Cart Recovery Automation",
-        "Google Maps Local SEO Ranking (beat nearby competitors & get direct calls)",
-        "Clinic, Salon & Coaching Center Auto-Appointment Booking System",
-        "Real Estate & Agency Lead Qualification Bot (filter serious buyers automatically)",
-        "Meta/Google Ads + Landing Page Conversion System (stop wasting ad budget)",
-        "WhatsApp Business API Auto-Catalog, Order & Payment Link System",
+        "AI Voice Assistant & Auto-Calling Bot (answers every business phone call 24/7 in natural Hindi & books appointments)",
+        "Custom CRM & Excel-to-Automation Upgrade (stop losing leads in Excel sheets & registers — automate follow-ups)",
+        "Google & ChatGPT AI Search SEO (why Indian businesses show NOT FOUND on Google & lose daily calls)",
+        "High-Converting Business Website & E-Commerce Store (lightning fast mobile UI that converts 3x inquiries)",
+        "Custom Mobile App Development for Android & iOS (turn repeat customers into loyal app buyers)",
+        "AI Chatbot for Website, WhatsApp & Instagram (replies in 2 seconds, shares catalog & collects payment links)",
+        "Instagram Comment-to-DM Sales Funnel Automation (turn every Reel comment into an instant WhatsApp lead)",
+        "Clinic, Salon, Real Estate & Coaching Auto-Booking + CRM Follow-Up System",
+        "WhatsApp Business API Auto-Catalog, Order Recovery & Invoice Automation",
+        "Full Business AI & Digital Marketing Automation (replace ₹65,000/mo manual chaos with 24x7 AI agents)",
     ]
     chosen_pillar = random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
     topic_rule = (

@@ -1,4 +1,4 @@
-name: Saddu.com Luxury 5-Engine AI Reels v6
+name: Saddu.com Smart-Icon Luxury AI Reels v7
 
 on:
   schedule:
@@ -90,7 +90,7 @@ jobs:
           BRAND_NAME: 'Saddu.com'
           BRAND_PHONE: '9953646502'
           BRAND_HANDLE: '@saddu.com'
-          CONTENT_NICHE: 'Website Development, WhatsApp & Instagram Automation, Custom CRM, SEO & Google/AI Search Visibility, E-Commerce & Digital Marketing Automation for Indian Businesses'
+          CONTENT_NICHE: 'Website Development, Custom CRM, WhatsApp & Instagram Automation, AI Chatbots, AI Voice Assistants, SEO, Mobile Apps & Full AI Business Automation'
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
           FTP_USER: ${{ secrets.FTP_USER }}

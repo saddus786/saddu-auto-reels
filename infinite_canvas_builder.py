@@ -6,6 +6,7 @@ Inspired by viral Remotion/After Effects multi-agent architecture Reels:
 - Smooth deterministic camera pan & zoom (zoom-out -> Node 1 -> Node 2 -> Node 3 -> Node 4 -> zoom-out CTA)
 - Crisp outlined kinetic Devanagari+English subtitles (no bulky black box)"""
 import json
+from icon_library import detect_scene_icons
 
 
 def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_phone: str, brand_handle: str, avatar_uri: str = "") -> str:
@@ -28,11 +29,13 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
     scenes_data = []
     for idx, sc in enumerate(plan["scenes"]):
         st = timing["scenes"][idx]
+        vo_text = " ".join([sc.get("voiceover_hindi", ""), sc.get("headline", ""), " ".join(sc.get("ui_items", []))])
         scenes_data.append({
             "index": idx,
             "tag": sc.get("tag", f"0{idx+1} // STEP"),
             "headline": sc.get("headline", plan["topic"]),
             "ui_items": sc.get("ui_items", ["Auto Capture", "Instant Reply", "CRM Sync"]),
+            "icons": detect_scene_icons(vo_text, max_icons=3),
             "start_s": round(st["start_s"], 3),
             "end_s": round(st["end_s"], 3),
             "chunks": st["chunks"],
@@ -337,6 +340,8 @@ def build_infinite_canvas_html(plan: dict, timing: dict, brand_name: str, brand_
     </div>
   </div>
 
+  <!-- Voiceover-Synced Floating Icon Dock -->
+  <div id="vo-icons" style="position:absolute;top:185px;left:44px;right:44px;display:flex;justify-content:center;gap:20px;z-index:65;pointer-events:none;"></div>
   <!-- Viral Sticker Slam Overlay -->
   <div id="sticker">100% AUTOMATED</div>
 
@@ -562,6 +567,16 @@ window.renderFrame = function(t) {{
   }} else {{
     modal.style.opacity = "0";
   }}
+
+  // Voiceover-Synced Floating Brand Icons (Excel, WhatsApp, CRM, Voice AI, Google, App, etc.)
+  const voEl = document.getElementById("vo-icons");
+  if (idx < DATA.scenes.length - 1 && sc.icons && sc.icons.length) {
+    voEl.innerHTML = sc.icons.map((ic, k) => {
+      const ip = easeOutBack(clamp((p - k*0.12)*3.4, 0, 1));
+      const bob = Math.sin(t*3.2 + k*1.3) * 6;
+      return `<div style="display:flex;align-items:center;gap:12px;background:rgba(15,23,42,0.9);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:10px 22px 10px 12px;border-radius:24px;box-shadow:0 16px 38px rgba(0,0,0,0.32);transform:scale(${ip}) translateY(${bob}px);opacity:${clamp(ip,0,1)};"><div style="width:58px;height:58px;flex-shrink:0;">${ic.svg}</div><span style="font-size:24px;font-weight:900;">${ic.label}</span></div>`;
+    }).join("");
+  } else { voEl.innerHTML = ""; }
 
   // Outlined Kinetic Subtitles
   let activeSub = "", chunkP = 1;

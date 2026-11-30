@@ -6,6 +6,7 @@ Engines 2-5 (paired with Engine 1: infinite_canvas_builder.py):
   5. pastel_viral_mesh    - Vibrant Pastel Gradient Mesh + Red Stamp Slam + Invoice BAND + Live Calendar + Waveform
 Every engine fills 100% of 1080x1920, includes Founder Avatar + Live Ringing 9953646502 Call Pill + Kinetic Subtitles."""
 import json
+from icon_library import detect_scene_icons
 
 
 def _shared_shell(style_css: str, body_html: str, scene_js: str, payload_json: str, brand_name: str, brand_phone: str, brand_handle: str, avatar_uri: str, acc1: str, acc2: str, dark_hud: bool = True) -> str:
@@ -197,7 +198,13 @@ window.renderFrame = function(t) {{
   const sc = DATA.scenes[idx];
   const p = clamp((t - sc.start_s) / Math.max(0.2, sc.end_s - sc.start_s), 0, 1);
 
-  document.getElementById("stage").innerHTML = renderEngineScene(sc, p, idx, DATA.scenes.length, t);
+  const iconDock = (idx < DATA.scenes.length - 1 && sc.icons && sc.icons.length)
+    ? `<div style="display:flex;justify-content:center;gap:22px;margin-bottom:6px;z-index:30;">${sc.icons.map((ic, k) => {
+        const ip = easeOutBack(clamp((p - k*0.12)*3.4, 0, 1));
+        const bob = Math.sin(t*3.2 + k*1.4) * 6;
+        return `<div style="display:flex;align-items:center;gap:14px;background:rgba(15,23,42,0.88);color:#fff;border:3px solid rgba(255,255,255,0.22);padding:12px 24px 12px 14px;border-radius:26px;box-shadow:0 16px 38px rgba(0,0,0,0.28);transform:scale(${ip}) translateY(${bob}px);opacity:${clamp(ip,0,1)};"><div style="width:62px;height:62px;flex-shrink:0;">${ic.svg}</div><span style="font-size:25px;font-weight:900;">${ic.label}</span></div>`;
+      }).join("")}</div>` : "";
+  document.getElementById("stage").innerHTML = iconDock + renderEngineScene(sc, p, idx, DATA.scenes.length, t);
 
   // Cursor & Confetti on Scene 4 (Comment CTA) & Scene 5 (Brand Outro)
   const curEl = document.getElementById("cursor");
@@ -253,10 +260,12 @@ def _make_payload(plan, timing, brand_name, brand_phone, brand_handle):
     scenes_data = []
     for idx, sc in enumerate(plan["scenes"]):
         st = timing["scenes"][idx]
+        vo_text = " ".join([sc.get("voiceover_hindi", ""), sc.get("headline", ""), " ".join(sc.get("ui_items", []))])
         scenes_data.append({
             "index": idx,
             "headline": sc.get("headline", plan["topic"]),
             "ui_items": sc.get("ui_items", ["Instant Capture", "24/7 AI Reply", "3x Revenue"]),
+            "icons": detect_scene_icons(vo_text, max_icons=3),
             "start_s": round(st["start_s"], 3),
             "end_s": round(st["end_s"], 3),
             "chunks": st["chunks"],
