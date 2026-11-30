@@ -69,7 +69,7 @@ def render_html_to_mp4(html_path: Path, mix_wav: Path, out_mp4: Path, n_frames: 
         browser.close()
 
     proc.stdin.close()
-    _, err = proc.communicate()
+    err = proc.stderr.read(); proc.wait()
     if proc.returncode != 0:
         raise RuntimeError(f"FFmpeg mux failed: {err.decode('utf-8', errors='ignore')[-500:]}")
     print(f"[Render] Saved broadcast-ready 1080x1920 MP4 -> {out_mp4}")
