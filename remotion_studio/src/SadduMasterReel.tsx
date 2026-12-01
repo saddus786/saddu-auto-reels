@@ -187,6 +187,9 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
   };
 
   const sceneFrame = Math.max(0, Math.round((t - sc.start_s) * fps));
+  const timeLeft = Math.max(0, sc.end_s - t);
+  const exitAlpha = idx < scenes.length - 1 ? interpolate(timeLeft, [0, 0.16], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1;
+  const exitRise = idx < scenes.length - 1 ? interpolate(timeLeft, [0, 0.16], [-22, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
   const sceneDur = Math.max(0.2, sc.end_s - sc.start_s);
   const p = Math.min(1, Math.max(0, (t - sc.start_s) / sceneDur));
 
@@ -252,6 +255,14 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
         </>
       )}
 
+      {/* Drifting Soft Pastel Gradient Blobs (Tech Sakha Light Premium Look) */}
+      {!world.isDark && (
+        <>
+          <div style={{ position: 'absolute', width: 640, height: 640, borderRadius: '50%', background: `radial-gradient(circle, ${world.acc1}22 0%, transparent 68%)`, left: `${-120 + Math.sin(t * 0.7) * 60}px`, top: `${120 + Math.cos(t * 0.6) * 50}px`, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', width: 680, height: 680, borderRadius: '50%', background: `radial-gradient(circle, ${world.acc2}22 0%, transparent 68%)`, right: `${-130 + Math.cos(t * 0.65) * 60}px`, bottom: `${160 + Math.sin(t * 0.55) * 55}px`, pointerEvents: 'none' }} />
+        </>
+      )}
+
       {/* Animated Subtle Dot Grid */}
       <AbsoluteFill
         style={{
@@ -284,8 +295,8 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
         </div>
       </div>
 
-      {/* Main Stage */}
-      <div style={{ position: 'absolute', top: 200, left: 44, right: 44, bottom: 325, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, zIndex: 20 }}>
+      {/* Main Stage (with smooth Tech-Sakha exit fade + 20px rise) */}
+      <div style={{ position: 'absolute', top: 200, left: 44, right: 44, bottom: 325, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, zIndex: 20, opacity: exitAlpha, transform: `translateY(${exitRise}px)` }}>
         {!isOutro && sc.icons && sc.icons.length > 0 && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 18 }}>
             {sc.icons.map((ic, k) => {

@@ -153,15 +153,24 @@ def click():
     b, a_ = signal.butter(2, [1800 / (SR / 2), 6000 / (SR / 2)], 'band')
     return (signal.lfilter(b, a_, rng.standard_normal(n)) * env(n, 0.001, 9)).astype(np.float32)
 
+def tick():
+    n = int(0.03 * SR)
+    b, a_ = signal.butter(2, [2500 / (SR / 2), 7000 / (SR / 2)], 'band')
+    return (signal.lfilter(b, a_, rng.standard_normal(n)) * env(n, 0.0005, 10)).astype(np.float32)
+
+
 def ding():
     n = int(0.85 * SR)
     tt = np.arange(n) / SR
     y = np.sin(2 * np.pi * 988 * tt) + 0.5 * np.sin(2 * np.pi * 1480 * tt) + 0.25 * np.sin(2 * np.pi * 1976 * tt)
     return (y * env(n, 0.004, 5) * 0.5).astype(np.float32)
 
-KINDS = {'pop': (pop, 0.08), 'click': (click, 0.13), 'ding': (ding, 0.07), 'whoosh': (whoosh, 0.06)}
+KINDS = {'pop': (pop, 0.07), 'click': (click, 0.11), 'ding': (ding, 0.06), 'tick': (tick, 0.045), 'whoosh': (whoosh, 0.05)}
 for s in tim['sent'][1:]:
     add_sfx(max(s[0] - 0.12, 0), whoosh(), 0.055)
+for sc in tim.get('scenes', []):
+    for ci, ch in enumerate(sc.get('chunks', [])[1:], 1):
+        add_sfx(ch['start_s'], tick(), 0.04)
 for e in sfx_cfg.get('events', []):
     fn, g = KINDS.get(e['type'], (pop, 0.07))
     add_sfx(e['t'], fn(), e.get('gain', g))

@@ -368,6 +368,74 @@ export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t
     );
   }
 
+  // MODULE 10 (Tech Sakha Style): A + B = C Transformation Equation Card
+  if (mod === 'equation_cards') {
+    const stepA = spring({ frame: Math.max(0, sceneFrame - 4), fps, config: { damping: 12, stiffness: 210 } });
+    const stepB = spring({ frame: Math.max(0, sceneFrame - 12), fps, config: { damping: 12, stiffness: 210 } });
+    const stepC = spring({ frame: Math.max(0, sceneFrame - 20), fps, config: { damping: 10, stiffness: 240 } });
+    return (
+      <div style={{ width: 960, transform: entryTransform }}>
+        <div style={headStyle}>{sc.headline}</div>
+        <div style={cardStyle}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 26 }}>
+            <div style={{ flex: 1, background: theme.subCardBg, border: `3px solid ${theme.acc1}`, borderRadius: 26, padding: '26px 14px', textAlign: 'center', transform: `scale(${stepA})` }}>
+              <div style={{ fontSize: 38 }}>🤖</div>
+              <div style={{ fontSize: 23, fontWeight: 900, color: theme.text, marginTop: 8 }}>{items[0] || 'WhatsApp AI'}</div>
+            </div>
+            <div style={{ fontSize: 44, fontWeight: 900, color: theme.acc1 }}>+</div>
+            <div style={{ flex: 1, background: theme.subCardBg, border: `3px solid ${theme.acc2}`, borderRadius: 26, padding: '26px 14px', textAlign: 'center', transform: `scale(${stepB})` }}>
+              <div style={{ fontSize: 38 }}>📊</div>
+              <div style={{ fontSize: 23, fontWeight: 900, color: theme.text, marginTop: 8 }}>{items[1] || 'Smart CRM'}</div>
+            </div>
+            <div style={{ fontSize: 44, fontWeight: 900, color: '#10b981' }}>=</div>
+            <div style={{ flex: 1.15, background: `linear-gradient(135deg, ${theme.acc1}, ${theme.acc2})`, color: '#fff', borderRadius: 26, padding: '26px 14px', textAlign: 'center', transform: `scale(${stepC})`, boxShadow: '0 20px 44px rgba(16,185,129,0.32)' }}>
+              <div style={{ fontSize: 38 }}>🚀</div>
+              <div style={{ fontSize: 24, fontWeight: 900, marginTop: 8 }}>{items[2] || '3X Sales!'}</div>
+            </div>
+          </div>
+          <div style={{ background: theme.isDark ? '#0b261c' : '#ecfdf5', border: '2.5px solid #10b981', borderRadius: 22, padding: '20px 26px', textAlign: 'center', fontSize: 26, fontWeight: 900, color: theme.isDark ? '#bbf7d0' : '#065f46' }}>
+            ✓ Sab Kaam Autopilot Par — Zero Manual Follow-up!
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // MODULE 11 (Tech Sakha Style): 3-Node Animated Process Flow with Moving Cursor
+  if (mod === 'process_flow_nodes') {
+    const nodes = [
+      { n: '01', label: items[0] || 'Inquiry Captured', sub: 'IndiaMART / WhatsApp / Web' },
+      { n: '02', label: items[1] || '2-Sec AI Reply', sub: 'Catalog + Quotation Sent' },
+      { n: '03', label: items[2] || 'CRM Deal Closed', sub: 'Auto Reminder + Team Sync' },
+    ];
+    const cursorX = interpolate(p, [0.1, 0.9], [140, 740], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+    return (
+      <div style={{ width: 960, transform: entryTransform }}>
+        <div style={headStyle}>{sc.headline}</div>
+        <div style={cardStyle}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 18, position: 'relative', marginBottom: 24 }}>
+            {nodes.map((nd, k) => {
+              const active = p >= k * 0.28;
+              const ns = spring({ frame: Math.max(0, sceneFrame - k * 8), fps, config: { damping: 12, stiffness: 200 } });
+              return (
+                <div key={nd.n} style={{ background: active ? (theme.isDark ? '#142640' : '#eff6ff') : theme.subCardBg, border: `3px solid ${active ? theme.acc1 : theme.border}`, borderRadius: 26, padding: '26px 18px', textAlign: 'center', transform: `scale(${ns})` }}>
+                  <div style={{ display: 'inline-block', background: active ? theme.acc1 : '#94a3b8', color: '#fff', borderRadius: 999, padding: '6px 18px', fontSize: 20, fontWeight: 900, marginBottom: 12 }}>STEP {nd.n}</div>
+                  <div style={{ fontSize: 25, fontWeight: 900, color: theme.text, lineHeight: 1.2 }}>{nd.label}</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: theme.muted, marginTop: 8 }}>{nd.sub}</div>
+                </div>
+              );
+            })}
+            {/* Animated Cursor gliding across steps */}
+            <div style={{ position: 'absolute', left: cursorX, bottom: -14, fontSize: 40, filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.25))', pointerEvents: 'none' }}>👆</div>
+          </div>
+          <div style={{ height: 12, background: theme.subCardBg, borderRadius: 999, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${Math.min(100, Math.round(p * 120))}%`, background: `linear-gradient(90deg, ${theme.acc1}, ${theme.acc2})`, borderRadius: 999 }} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // DEFAULT MODULE 10: Revenue Surge Laser Scanner + Upward Growth Chart
   const laserX = interpolate(p, [0, 1], [30, 830]);
   return (

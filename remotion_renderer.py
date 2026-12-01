@@ -18,6 +18,8 @@ VALID_MODULES = {
     "google_search_flip",
     "ai_voice_call",
     "cost_slash_invoice",
+    "equation_cards",
+    "process_flow_nodes",
     "revenue_surge_scanner",
     "comment_dm_funnel",
     "brand_outro_card",
@@ -49,6 +51,8 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
         ("crm_kanban_pipeline", ("पाइपलाइन", "pipeline", "ट्रैकिंग", "tracking", "kanban", "crm", "सी आर एम")),
         ("whatsapp_live_chat", ("whatsapp", "व्हाट्सऐप", "फॉलोअप", "follow-up", "followup", "chat", "मैसेज", "reply")),
         ("call_reminder_board", ("रिमाइंडर", "reminder", "टास्क", "task", "टीम", "team", "मैनेज", "schedule")),
+        ("process_flow_nodes", ("step", "स्टेप", "process", "प्रोसेस", "workflow", "वर्कफ्लो", "system", "सिस्टम")),
+        ("equation_cards", ("solution", "सॉल्यूशन", "पेश है", "aasan", "आसान", "combine")),
         ("unified_hub_orbit", ("एक ही प्लेटफॉर्म", "all-in-one", "कस्टमर्स", "customers", "एक्टिविटीज", "hub", "solution", "पेश है")),
         ("google_search_flip", ("google", "गूगल", "seo", "website", "वेबसाइट", "search", "not found", "rank")),
         ("ai_voice_call", ("voice", "वॉइस", "call", "कॉल", "receptionist", "फोन")),
@@ -64,7 +68,7 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
     fallback_order = [
         "missed_leads_inbox", "cost_slash_invoice", "crm_kanban_pipeline",
         "whatsapp_live_chat", "unified_hub_orbit", "call_reminder_board",
-        "before_after_battle", "ai_voice_call", "google_search_flip",
+        "equation_cards", "process_flow_nodes", "before_after_battle", "ai_voice_call", "google_search_flip",
         "revenue_surge_scanner",
     ]
     for mod in fallback_order:
