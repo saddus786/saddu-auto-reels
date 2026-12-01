@@ -20,6 +20,7 @@ import requests
 from dotenv import load_dotenv
 
 from trend_hunter import fetch_viral_trend_angles
+from content_calendar import pop_next_calendar_slot, mark_calendar_slot_done
 from ig_analytics_auditor import run_instagram_audit, summarize_audit_for_prompt
 from html_generator import generate_html_reel, repair_html_reel
 from fallback_reel_builder import build_fallback_html
@@ -43,6 +44,7 @@ TOPICS_FILE = BASE_DIR / "used_topics.json"
 THEMES_FILE = BASE_DIR / "used_themes.json"
 AUDIT_FILE = BASE_DIR / "ig_audit_report.json"
 PERF_LOG_FILE = BASE_DIR / "performance_log.json"
+CALENDAR_FILE = BASE_DIR / "content_calendar_30d.json"
 
 BRAND_NAME = os.environ.get("BRAND_NAME", "Saddu.com")
 BRAND_PHONE = os.environ.get("BRAND_PHONE", "9953646502")
@@ -94,7 +96,7 @@ def _normalize_hindi_for_tts(text: str) -> str:
     return t
 
 
-def generate_creative_brief(used_topics: list[str], used_themes: list[str], trend_notes: str, audit_notes: str) -> dict:
+def generate_creative_brief(used_topics: list[str], used_themes: list[str], trend_notes: str, audit_notes: str, calendar_slot: dict | None = None) -> dict:
     """AI Creative Director: combines viral web trends + Instagram audit learnings to design a fresh,
     high-sales Reel with a brand-new visual theme, Devanagari+English script, and dual CTA."""
     api_key = os.environ["GEMINI_API_KEY"]
@@ -116,11 +118,19 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
         "Full Business AI & Digital Marketing Automation (replace ₹65,000/mo manual chaos with 24x7 AI agents)",
     ]
     chosen_pillar = random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
-    topic_rule = (
-        f"Use this exact topic: {CUSTOM_TOPIC}."
-        if CUSTOM_TOPIC
-        else f"MUST focus specifically on this service pillar: {chosen_pillar}. Do NOT repeat any of these previous topics: {avoid_topics}."
-    )
+    if CUSTOM_TOPIC:
+        topic_rule = f"Use this exact topic: {CUSTOM_TOPIC}."
+    elif calendar_slot:
+        topic_rule = (
+            f"FOLLOW THIS 30-DAY STRATEGIC CALENDAR BRIEF:\n"
+            f"- Topic: {calendar_slot.get('topic')}\n"
+            f"- Service: {calendar_slot.get('service_category')}\n"
+            f"- Hook Formula: {calendar_slot.get('hook_formula')}\n"
+            f"- Opening Hook Angle: {calendar_slot.get('hook_angle')}\n"
+            f"- Preferred CTA Keyword: {calendar_slot.get('cta_keyword', 'AUTO')}"
+        )
+    else:
+        topic_rule = f"MUST focus specifically on this service pillar: {chosen_pillar}. Do NOT repeat any of these previous topics: {avoid_topics}."
 
     prompt = f"""You are the Chief Growth & Creative Director for {BRAND_NAME} (Phone/WhatsApp: {BRAND_PHONE}), an Indian Website Development, WhatsApp/Instagram Automation, Custom CRM, SEO & Digital Marketing Automation agency.
 Your #1 goal: generate MAXIMUM inbound phone calls, WhatsApp messages, and comment DMs from Indian business owners.
@@ -467,11 +477,12 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     used_topics = _load_list(TOPICS_FILE)
     used_themes = _load_list(THEMES_FILE)
 
-    print(f"[{run_id}] 1/7 Hunting live viral trends for {BRAND_NAME}...")
+    print(f"[{run_id}] 1/7 Checking 30-Day Marketing Brain Calendar & live viral trends...")
+    calendar_slot = None if CUSTOM_TOPIC else pop_next_calendar_slot(CALENDAR_FILE, NICHE, BRAND_NAME, audit_notes)
     trend_notes = fetch_viral_trend_angles(NICHE, used_topics)
 
     print(f"[{run_id}] 2/7 AI Creative Director designing fresh topic, theme & sales script...")
-    plan = generate_creative_brief(used_topics, used_themes, trend_notes, audit_notes)
+    plan = generate_creative_brief(used_topics, used_themes, trend_notes, audit_notes, calendar_slot=calendar_slot)
     (proj / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     theme_name = plan.get("visual_direction", {}).get("theme_name", "Custom AI Theme")
     print(f"[{run_id}] Topic: {plan['topic']} | Theme: {theme_name} | CTA: {plan['cta_keyword']}")
@@ -496,6 +507,8 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     }
     if RENDER_STYLE in ENGINES:
         chosen_engine = RENDER_STYLE
+    elif calendar_slot and calendar_slot.get("recommended_world") in ENGINES:
+        chosen_engine = calendar_slot["recommended_world"]
     else:
         recent = set(used_themes[-3:])
         pool = [k for k in ENGINES.keys() if k not in recent] or list(ENGINES.keys())
@@ -531,6 +544,8 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     if dry_run:
         _append_list(TOPICS_FILE, plan["topic"])
         _append_list(THEMES_FILE, theme_name)
+        if calendar_slot:
+            mark_calendar_slot_done(CALENDAR_FILE, calendar_slot.get("topic", ""))
         print(f"[{run_id}] DRY RUN complete! Saved topic & engine ({theme_name}). MP4 + Cover ready.")
         return {"run_id": run_id, "topic": plan["topic"], "theme": theme_name, "local_mp4": str(final_mp4)}
 
@@ -554,6 +569,8 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     # Record performance metadata for 7-day self-tuning
     _append_list(TOPICS_FILE, plan["topic"])
     _append_list(THEMES_FILE, theme_name)
+    if calendar_slot:
+        mark_calendar_slot_done(CALENDAR_FILE, calendar_slot.get("topic", ""))
     perf_entries = _load_list(PERF_LOG_FILE)
     perf_entries.append({
         "media_id": str(result["media_id"]),

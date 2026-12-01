@@ -1,4 +1,4 @@
-name: Saddu.com Remotion 6-World Viral Studio v10
+name: Saddu.com AI Marketing Brain & Remotion Studio v11
 
 on:
   schedule:
@@ -141,7 +141,7 @@ jobs:
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
-          git add used_topics.json used_themes.json performance_log.json
+          git add used_topics.json used_themes.json performance_log.json content_calendar_30d.json
           [ -f ig_audit_report.json ] && git add ig_audit_report.json || true
           git diff --staged --quiet || git commit -m "chore: update published topics, themes & IG audit"
           git push
