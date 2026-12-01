@@ -13,6 +13,7 @@ import { PastelViralWorld } from './worlds/PastelViralWorld';
 import { DarkNeonWorld } from './worlds/DarkNeonWorld';
 import { BlueprintWhatsAppWorld } from './worlds/BlueprintWhatsAppWorld';
 import { GoogleAndIsometricWorld } from './worlds/GoogleAndIsometricWorld';
+import { DynamicStoryWorld, ThemePalette } from './worlds/DynamicStoryWorld';
 
 export interface IconItem {
   key: string;
@@ -30,6 +31,7 @@ export interface SceneSpec {
   index: number;
   headline: string;
   ui_items: string[];
+  visual_module?: string;
   icons: IconItem[];
   start_s: number;
   end_s: number;
@@ -44,11 +46,56 @@ export interface ReelProps {
   service: string;
   ctaKeyword: string;
   styleMode: string;
+  themeId?: string;
   accentPrimary: string;
   accentSecondary: string;
   durationInFrames: number;
   scenes: SceneSpec[];
 }
+
+
+const DYNAMIC_THEMES: Record<string, ThemePalette> = {
+  pearl_royal_blue: {
+    bg: 'radial-gradient(at 15% 15%, #dbeafe 0px, transparent 52%), radial-gradient(at 85% 80%, #e0e7ff 0px, transparent 55%), #ffffff',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#f8fafc', text: '#0f172a', muted: '#475569',
+    acc1: '#2563eb', acc2: '#10b981', border: '#bfdbfe', wipeColors: ['#2563eb', '#10b981', '#1d4ed8', '#0ea5e9', '#2563eb'],
+  },
+  mint_saas_light: {
+    bg: 'radial-gradient(at 20% 20%, #d1fae5 0px, transparent 52%), radial-gradient(at 85% 75%, #e0f2fe 0px, transparent 55%), #ffffff',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#f0fdf4', text: '#064e3b', muted: '#475569',
+    acc1: '#059669', acc2: '#0284c7', border: '#a7f3d0', wipeColors: ['#059669', '#0284c7', '#10b981', '#0ea5e9', '#059669'],
+  },
+  lavender_creator: {
+    bg: 'radial-gradient(at 15% 15%, #f3e8ff 0px, transparent 52%), radial-gradient(at 85% 80%, #fce7f3 0px, transparent 55%), #ffffff',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#faf5ff', text: '#1e1b4b', muted: '#64748b',
+    acc1: '#7c3aed', acc2: '#ec4899', border: '#ddd6fe', wipeColors: ['#7c3aed', '#ec4899', '#2563eb', '#10b981', '#7c3aed'],
+  },
+  warm_editorial_sand: {
+    bg: 'radial-gradient(at 20% 15%, #ffedd5 0px, transparent 52%), radial-gradient(at 80% 85%, #fef3c7 0px, transparent 55%), #fffbeb',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#fff7ed', text: '#1c1917', muted: '#57534e',
+    acc1: '#ea580c', acc2: '#0d9488', border: '#fed7aa', wipeColors: ['#ea580c', '#0d9488', '#f59e0b', '#16a34a', '#ea580c'],
+  },
+  sky_blueprint_clean: {
+    bg: 'linear-gradient(155deg, #f8fbff 0%, #e0f2fe 55%, #ede9fe 100%)',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#f0f9ff', text: '#0c4a6e', muted: '#475569',
+    acc1: '#0284c7', acc2: '#16a34a', border: '#bae6fd', wipeColors: ['#0284c7', '#16a34a', '#2563eb', '#7c3aed', '#0284c7'],
+  },
+  rose_pastel_studio: {
+    bg: 'radial-gradient(at 15% 20%, #ffe4e6 0px, transparent 52%), radial-gradient(at 85% 80%, #e0e7ff 0px, transparent 55%), #ffffff',
+    isDark: false, cardBg: '#ffffff', subCardBg: '#fff1f2', text: '#0f172a', muted: '#475569',
+    acc1: '#e11d48', acc2: '#4f46e5', border: '#fecdd3', wipeColors: ['#e11d48', '#4f46e5', '#10b981', '#f97316', '#e11d48'],
+  },
+  midnight_electric_cyan: {
+    bg: 'radial-gradient(circle at 50% 25%, #0f2942 0%, #050a14 75%)',
+    isDark: true, cardBg: '#0c1524', subCardBg: '#132035', text: '#ffffff', muted: '#94a3b8',
+    acc1: '#06b6d4', acc2: '#10b981', border: '#1e3a5f', wipeColors: ['#06b6d4', '#10b981', '#3b82f6', '#06b6d4', '#0f172a'],
+  },
+  indigo_gold_luxury: {
+    bg: 'radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090817 75%)',
+    isDark: true, cardBg: '#13112c', subCardBg: '#1d1a42', text: '#ffffff', muted: '#cbd5e1',
+    acc1: '#f59e0b', acc2: '#10b981', border: '#3730a3', wipeColors: ['#f59e0b', '#7c3aed', '#10b981', '#f59e0b', '#1e1b4b'],
+  },
+};
 
 const WORLD_BG: Record<string, { bg: string; isDark: boolean; acc1: string; acc2: string; wipeColors: string[] }> = {
   pastel_viral_mesh: {
@@ -118,7 +165,8 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
-  const world = WORLD_BG[props.styleMode] || WORLD_BG.dark_neon_saas;
+  const dynTheme = DYNAMIC_THEMES[props.themeId || 'pearl_royal_blue'] || DYNAMIC_THEMES.pearl_royal_blue;
+  const world = props.styleMode === 'dynamic_storyboard' ? dynTheme : (WORLD_BG[props.styleMode] || dynTheme);
   const scenes = props.scenes || [];
 
   let idx = Math.max(0, scenes.length - 1);
@@ -164,6 +212,9 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
   const isOutro = idx === scenes.length - 1;
 
   const renderWorldBody = () => {
+    if (props.styleMode === 'dynamic_storyboard' || !WORLD_BG[props.styleMode]) {
+      return <DynamicStoryWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} theme={dynTheme} />;
+    }
     if (props.styleMode === 'pastel_viral_mesh') {
       return <PastelViralWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} />;
     }

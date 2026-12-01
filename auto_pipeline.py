@@ -225,7 +225,7 @@ Return STRICT JSON only (no markdown fences) matching this exact schema:
   "scenes": [
     {{
       "tag": "01 // HOOK",
-      "ui_archetype": "search_not_found | whatsapp_chat | checklist | metrics_graph | workflow",
+      "visual_module": "missed_leads_inbox | crm_kanban_pipeline | whatsapp_live_chat | unified_hub_orbit | call_reminder_board | before_after_battle | google_search_flip | ai_voice_call | cost_slash_invoice | revenue_surge_scanner | comment_dm_funnel | brand_outro_card",
       "headline": "Short punchy 3-5 word visual headline",
       "voiceover_hindi": "Punchy conversational Hindi Devanagari + English tech words sentence (8-13 words)",
       "subtitle_chunks": [
@@ -543,7 +543,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     used_themes = _load_list(THEMES_FILE)
 
     print(f"[{run_id}] 1/7 Checking 30-Day Marketing Brain Calendar & live viral trends...")
-    calendar_slot = None if CUSTOM_TOPIC else pop_next_calendar_slot(CALENDAR_FILE, NICHE, BRAND_NAME, audit_notes)
+    calendar_slot = None if (CUSTOM_TOPIC or CUSTOM_SCRIPT) else pop_next_calendar_slot(CALENDAR_FILE, NICHE, BRAND_NAME, audit_notes)
     trend_notes = fetch_viral_trend_angles(NICHE, used_topics)
 
     print(f"[{run_id}] 2/7 AI Creative Director designing fresh topic, theme & sales script...")
@@ -570,39 +570,88 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         "isometric_invoice": build_pastel_viral_mesh_html,
         "infinite_canvas": build_infinite_canvas_html,
     }
-    if RENDER_STYLE in ENGINES:
-        chosen_engine = RENDER_STYLE
-    elif calendar_slot and calendar_slot.get("recommended_world") in ENGINES:
-        chosen_engine = calendar_slot["recommended_world"]
-    else:
-        recent = set(used_themes[-3:])
-        pool = [k for k in ENGINES.keys() if k not in recent] or list(ENGINES.keys())
-        topic_l = (plan.get("topic", "") + " " + plan.get("service_category", "")).lower()
-        if ("seo" in topic_l or "google" in topic_l or "maps" in topic_l) and "google_search_radar" in pool:
-            chosen_engine = "google_search_radar"
-        elif ("whatsapp" in topic_l or "clinic" in topic_l or "booking" in topic_l) and "blueprint_whatsapp" in pool:
-            chosen_engine = "blueprint_whatsapp"
-        elif audit_report and audit_report.get("winning_engine") in pool and random.random() < 0.45:
-            chosen_engine = audit_report["winning_engine"]
-            print(f"[{run_id}] 7-Day Tuner boosted winning engine -> {chosen_engine}")
-        else:
-            chosen_engine = random.choice(pool)
-    theme_name = chosen_engine
-    print(f"[{run_id}] 5/7 Rendering Studio Luxury Engine -> {chosen_engine} (Zero-Whitespace Full Animation)...")
-    html_code = ENGINES[chosen_engine](plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
-    html_path.write_text(html_code, encoding="utf-8")
+    DYNAMIC_THEME_POOL = [
+        "pearl_royal_blue", "mint_saas_light", "lavender_creator", "warm_editorial_sand",
+        "sky_blueprint_clean", "rose_pastel_studio", "midnight_electric_cyan", "indigo_gold_luxury",
+    ]
+    fresh_themes = [th for th in DYNAMIC_THEME_POOL if th not in used_themes[-4:]] or DYNAMIC_THEME_POOL
+    chosen_theme_id = random.choice(fresh_themes)
+    _append_list(THEMES_FILE, chosen_theme_id)
 
-    print(f"[{run_id}] 6/7 Rendering 1080x1920 30fps MP4 via Playwright Chromium + FFmpeg...")
-    final_mp4 = proj / "out" / "final.mp4"
-    cover_jpg = proj / "out" / "cover.jpg"
+    if RENDER_STYLE in ("auto_dynamic", "ai_from_scratch"):
+        chosen_engine = "ai_from_scratch"
+    elif RENDER_STYLE == "dynamic_storyboard":
+        chosen_engine = "dynamic_storyboard"
+    elif RENDER_STYLE in ENGINES:
+        chosen_engine = RENDER_STYLE
+    else:
+        chosen_engine = "ai_from_scratch"
+
+    final_mp4 = proj / "final.mp4"
+    cover_jpg = proj / "cover.jpg"
     remotion_dir = BASE_DIR / "remotion_studio"
-    if USE_REMOTION and (remotion_dir / "package.json").exists() and chosen_engine != "infinite_canvas":
+
+    if chosen_engine == "ai_from_scratch":
+        print(f"[{run_id}] 5/7 AI Motion Director building 100% BESPOKE Zero-Template visuals from scratch...")
+        rendered_custom = False
         try:
-            render_with_remotion(remotion_dir, plan, timing, proj / "mix.wav", final_mp4, chosen_engine, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE)
+            html_code = generate_html_reel(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri=avatar_uri)
+            html_path.write_text(html_code, encoding="utf-8")
+            ok, msg = verify_html_reel(html_path, timing)
+            print(f"[{run_id}] Bespoke HTML Verify #1: ok={ok} ({msg})")
+            for rep in range(2):
+                if ok:
+                    break
+                print(f"[{run_id}] Repairing bespoke HTML (attempt {rep + 1})...")
+                html_code = repair_html_reel(html_code, msg, avatar_uri=avatar_uri)
+                html_path.write_text(html_code, encoding="utf-8")
+                ok, msg = verify_html_reel(html_path, timing)
+                print(f"[{run_id}] Bespoke HTML Verify after repair #{rep + 1}: ok={ok} ({msg})")
+            if ok:
+                print(f"[{run_id}] 6/7 Rendering bespoke 30fps Zero-Template MP4 via Playwright...")
+                render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
+                rendered_custom = True
+            else:
+                print(f"[{run_id}] Bespoke HTML verify did not pass ({msg}) -> falling back to Remotion dynamic_storyboard...")
+        except Exception as e:
+            print(f"[{run_id}] Bespoke AI director error ({e}) -> falling back to Remotion dynamic_storyboard...")
+
+        if not rendered_custom:
+            render_with_remotion(
+                remotion_dir=remotion_dir,
+                plan=plan,
+                timing=timing,
+                mix_wav=proj / "mix.wav",
+                out_mp4=final_mp4,
+                style_mode="dynamic_storyboard",
+                brand_name=BRAND_NAME,
+                brand_phone=BRAND_PHONE,
+                brand_handle=BRAND_HANDLE,
+                theme_id=chosen_theme_id,
+            )
+    elif USE_REMOTION and chosen_engine != "infinite_canvas" and (remotion_dir / "package.json").exists():
+        print(f"[{run_id}] 5/7 Rendering with Remotion Studio ({chosen_engine} | theme={chosen_theme_id})...")
+        try:
+            render_with_remotion(
+                remotion_dir=remotion_dir,
+                plan=plan,
+                timing=timing,
+                mix_wav=proj / "mix.wav",
+                out_mp4=final_mp4,
+                style_mode=chosen_engine,
+                brand_name=BRAND_NAME,
+                brand_phone=BRAND_PHONE,
+                brand_handle=BRAND_HANDLE,
+                theme_id=chosen_theme_id,
+            )
         except Exception as e:
             print(f"[{run_id}] Remotion render fallback ({e}) -> using Playwright Luxury Engine...")
+            builder = ENGINES.get(chosen_engine, build_pastel_viral_mesh_html)
+            html_path.write_text(builder(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri), encoding="utf-8")
             render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
     else:
+        builder = ENGINES.get(chosen_engine, build_infinite_canvas_html)
+        html_path.write_text(builder(plan, timing, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE, avatar_uri), encoding="utf-8")
         render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
     generate_reel_cover(plan, cover_jpg, BRAND_NAME, BRAND_PHONE, avatar_uri=avatar_uri)
 
