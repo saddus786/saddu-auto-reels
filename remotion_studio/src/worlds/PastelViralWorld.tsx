@@ -54,9 +54,9 @@ export const PastelViralWorld: React.FC<{ props: ReelProps; sc: SceneSpec; idx: 
           {items.slice(0, 3).map((it, k) => {
             const rs = spring({ frame: Math.max(0, sceneFrame - k * 9), fps, config: { damping: 14, stiffness: 200 } });
             return (
-              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', borderRadius: 22, padding: '24px 28px', marginBottom: 16, transform: `translateX(${(1 - rs) * -45}px)`, opacity: rs }}>
-                <span style={{ fontSize: 32, fontWeight: 900 }}>⚡ {it}</span>
-                <span style={{ width: 48, height: 48, borderRadius: '50%', background: '#10b981', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 900 }}>✓</span>
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fef2f2', border: '2px solid #fecaca', borderRadius: 22, padding: '24px 28px', marginBottom: 16, transform: `translateX(${(1 - rs) * -45}px)`, opacity: rs }}>
+                <span style={{ fontSize: 32, fontWeight: 900, color: '#991b1b' }}>⚠ {it}</span>
+                <span style={{ width: 48, height: 48, borderRadius: '50%', background: '#ef4444', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 900 }}>✕</span>
               </div>
             );
           })}

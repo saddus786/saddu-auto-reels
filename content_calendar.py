@@ -20,32 +20,6 @@ HOOK_FORMULAS = [
     "Contrarian Myth-Buster (Sirf website banana kaafi nahi, AI Search & SEO chahiye)",
 ]
 
-def get_indian_season_context() -> str:
-    now = datetime.now()
-    m = now.month
-    seasons = {
-        12: "December — Year-End Mega Sales, Peak Indian Wedding Season, Christmas & New Year 2027 Business Planning",
-        1: "January — New Year Business Launch, Fresh Annual Targets & Winter Travel/Fitness Boom",
-        2: "February — Wedding Season, Valentine Offers & Coaching/School Admission Prep",
-        3: "March — Financial Year-End Closing, Tax/B2B Deals & Summer Season Prep",
-        4: "April — New Financial Year Launches, Summer Offers & Coaching Admissions",
-        5: "May — Peak Summer E-Commerce, Travel Bookings & Home Services Demand",
-        6: "June — Monsoon Prep, Mid-Year Sales & EdTech Admissions",
-        7: "July — Monsoon Offers, Clinic/Healthcare Demand & B2B Lead Gen",
-        8: "August — Independence Day & Rakhi Festive Sales Kickoff",
-        9: "September — Navratri & Pre-Diwali E-Commerce/Retail Prep",
-        10: "October — Peak Diwali & Navratri Festive Buying Rush",
-        11: "November — Post-Diwali & Peak Indian Wedding Season",
-    }
-    return f"Today: {now.strftime('%B %d, %Y')} | Active Indian Season: {seasons.get(m, 'Peak Business Growth Season')}"
-
-INDUSTRIES = [
-    "Dental & Medical Clinics", "Real Estate & Property Dealers", "Cafes & Restaurants",
-    "Salons, Spas & Bridal Studios", "Coaching & EdTech Institutes", "E-Commerce & D2C Clothing Brands",
-    "B2B Manufacturers & Wholesalers", "Jewellery & Wedding Showrooms", "Gyms & Fitness Studios",
-    "Travel & Hotel Agencies", "Interior Designers & Architects", "Local Retail & Service Shops",
-]
-
 WORLDS = [
     "pastel_viral_mesh",
     "dark_neon_saas",
@@ -63,7 +37,7 @@ def _generate_30_slot_calendar(niche: str, brand_name: str, audit_notes: str = "
     model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     prompt = f"""You are the Chief Content Strategist for {brand_name} (Indian agency for: {niche}).
-Current Season Context: {get_indian_season_context()}\nRotate across ALL 12 distinct Indian industries: {json.dumps(INDUSTRIES)}\nCreate a high-converting, SEASON-AWARE **30-Reel Strategic Content Calendar** (each Reel MUST target a DIFFERENT industry & fresh seasonal client need — NEVER repeat generic wording or the same "70% leads lost" stat!) designed to maximize inbound calls, WhatsApp inquiries, saves, and shares from Indian business owners (clinics, salons, real estate, cafes, D2C, coaching, factories, service businesses).
+Create a high-converting **30-Reel Strategic Content Calendar** designed to maximize inbound calls, WhatsApp inquiries, saves, and shares from Indian business owners (clinics, salons, real estate, cafes, D2C, coaching, factories, service businesses).
 
 {audit_notes}
 
@@ -77,7 +51,6 @@ Return STRICT JSON array of EXACTLY 30 objects (no markdown fences), each with:
   {{
     "day": 1,
     "topic": "Short punchy unique topic (3-6 words)",
-    "target_industry": "Specific Indian industry from the 12-industry list",
     "service_category": "Website Dev | Custom CRM | WhatsApp Automation | IG Automation | AI Chatbot | AI Voice Assistant | SEO & AI Search | Mobile App",
     "hook_formula": "Exact hook formula name",
     "hook_angle": "1-sentence Hindi/Hinglish scroll-stopping opening angle",

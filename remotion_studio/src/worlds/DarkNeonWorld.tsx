@@ -56,7 +56,7 @@ export const DarkNeonWorld: React.FC<{ props: ReelProps; sc: SceneSpec; idx: num
           </svg>
           <div style={{ display: 'flex', gap: 16, marginTop: 18 }}>
             {items.slice(0, 3).map((it, k) => (
-              <div key={k} style={{ flex: 1, background: '#161b29', border: '2px solid #ef4444', borderRadius: 20, padding: 20, textAlign: 'center', fontSize: 24, fontWeight: 900 }}>⚠ {it}</div>
+              <div key={k} style={{ flex: 1, background: '#161b29', border: '2px solid #ef4444', borderRadius: 20, padding: 20, textAlign: 'center', fontSize: 24, fontWeight: 900, fontFamily: "'Noto Sans', 'DejaVu Sans', sans-serif" }}>⚠ {it}</div>
             ))}
           </div>
         </div>

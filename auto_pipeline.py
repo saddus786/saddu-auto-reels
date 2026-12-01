@@ -20,7 +20,7 @@ import requests
 from dotenv import load_dotenv
 
 from trend_hunter import fetch_viral_trend_angles
-from content_calendar import pop_next_calendar_slot, mark_calendar_slot_done, get_indian_season_context
+from content_calendar import pop_next_calendar_slot, mark_calendar_slot_done
 from ig_analytics_auditor import run_instagram_audit, summarize_audit_for_prompt
 from html_generator import generate_html_reel, repair_html_reel
 from fallback_reel_builder import build_fallback_html
@@ -82,11 +82,12 @@ def _append_list(path: Path, value: str, cap: int = 250) -> None:
 
 
 def _normalize_hindi_for_tts(text: str) -> str:
-    """Ensures brand name, phone digits, and tech terms are pronounced cleanly in pure Indian Hindi."""
+    """Ironclad phonetic normalizer so TTS NEVER mispronounces Saddu.com or 9953646502."""
     t = text
-    t = re.sub(r"saddu\.com", "सद्दू डॉट कॉम", t, flags=re.IGNORECASE)
-    t = re.sub(r"saddudotcom", "सद्दू डॉट कॉम", t, flags=re.IGNORECASE)
-    t = t.replace("9953646502", "99 53 64 65 02")
+    # Catch English, Devanagari, and common typo/slur variants of Saddu.com
+    t = re.sub(r"(?:saddu\s*\.?\s*com|saddudotcom|सद्दू\s*\.?\s*कॉम|सद्दू\s+डॉट\s+कॉम|सदू\s*\.?\s*कॉम|साद्दू\s*\.?\s*कॉम|साथियो\s*\.?\s*कॉम)", "सद-दू डॉट कॉम", t, flags=re.IGNORECASE)
+    # Lock 9953646502 in any spaced/dashed format to exact unambiguous spoken Hindi-English digits
+    t = re.sub(r"9[\s-]*9[\s-]*5[\s-]*3[\s-]*6[\s-]*4[\s-]*6[\s-]*5[\s-]*0[\s-]*2", "डबल नाइन, फाइव थ्री, सिक्स फोर, सिक्स फाइव, ज़ीरो टू", t)
     t = t.replace("24/7", "24 घंटे").replace("24x7", "24 घंटे")
     t = re.sub(r"\bCRM\b", "सी आर एम", t)
     t = re.sub(r"\bSEO\b", "एस ई ओ", t)
@@ -123,8 +124,6 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
     elif calendar_slot:
         topic_rule = (
             f"FOLLOW THIS 30-DAY STRATEGIC CALENDAR BRIEF:\n"
-            f"- Current Date & Season: {get_indian_season_context()}\n"
-            f"- Target Industry: {calendar_slot.get('target_industry', 'Indian Business Owners')}\n"
             f"- Topic: {calendar_slot.get('topic')}\n"
             f"- Service: {calendar_slot.get('service_category')}\n"
             f"- Hook Formula: {calendar_slot.get('hook_formula')}\n"
@@ -170,7 +169,7 @@ Return STRICT JSON only (no markdown fences) matching this exact schema:
       "tag": "01 // HOOK",
       "ui_archetype": "search_not_found | whatsapp_chat | checklist | metrics_graph | workflow",
       "headline": "Short punchy 3-5 word visual headline",
-      "voiceover_hindi": "Punchy conversational Hindi Devanagari + English tech words sentence (10-16 words)",
+      "voiceover_hindi": "Punchy conversational Hindi Devanagari + English tech words sentence (8-13 words)",
       "subtitle_chunks": [
         "Chunk 1 in Devanagari + English with *highlighted* keyword",
         "Chunk 2 in Devanagari + English with *highlighted* keyword"
@@ -191,7 +190,7 @@ STRICT RULES:
   - Scene 5 (05 // ENGAGE): Ask viewers to comment the exact `cta_keyword` to receive a free demo/audit link in DM.
   - Scene 6 (06 // CONTACT): Strong direct-response sales CTA mentioning {BRAND_NAME} and calling or WhatsApping {BRAND_PHONE} today!
 - Write `voiceover_hindi` and `subtitle_chunks` in natural **Devanagari Hindi + English tech words** (e.g. "क्या आपकी *Website* Google पर *NOT FOUND* दिखती है?").
-- Keep total voiceover crisp (~36 to 45s). STRICT ANTI-REPETITION: Tailor EVERY scene directly to the current season, live web trend, and specific target industry — NEVER reuse cliché lines like 'raat ke 2 baje' or '70% leads lost' across different Reels!"""
+- Keep total voiceover across all 6 scenes crisp (~34 to 42 seconds total)."""
 
     import time
     models = [model, "gemini-3.6-flash", "gemini-3.5-flash"]
