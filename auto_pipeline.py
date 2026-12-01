@@ -586,8 +586,10 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         "isometric_invoice",
         "infinite_canvas",
     ]
-    if RENDER_STYLE in ("auto_dynamic", "ai_from_scratch"):
+    if RENDER_STYLE == "ai_from_scratch":
         chosen_engine = "ai_from_scratch"
+    elif RENDER_STYLE in ("auto_dynamic", "dynamic_storyboard"):
+        chosen_engine = "dynamic_storyboard"
     elif RENDER_STYLE in ALL_ANIMATED_WORLDS or RENDER_STYLE == "ai_from_scratch":
         chosen_engine = RENDER_STYLE
     elif RENDER_STYLE in ENGINES:
