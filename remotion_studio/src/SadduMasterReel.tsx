@@ -212,7 +212,8 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
   const isOutro = idx === scenes.length - 1;
 
   const renderWorldBody = () => {
-    if (props.styleMode === 'dynamic_storyboard' || !WORLD_BG[props.styleMode]) {
+    const useDynamicMid = idx >= 3 && idx < scenes.length - 2;
+    if (props.styleMode === 'dynamic_storyboard' || !WORLD_BG[props.styleMode] || useDynamicMid) {
       return <DynamicStoryWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} theme={dynTheme} />;
     }
     if (props.styleMode === 'pastel_viral_mesh') {
