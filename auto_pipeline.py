@@ -491,6 +491,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         "dark_neon_saas": build_dark_neon_saas_html,
         "blueprint_whatsapp": build_blueprint_whatsapp_html,
         "pastel_viral_mesh": build_pastel_viral_mesh_html,
+        "isometric_invoice": build_pastel_viral_mesh_html,
         "infinite_canvas": build_infinite_canvas_html,
     }
     if RENDER_STYLE in ENGINES:

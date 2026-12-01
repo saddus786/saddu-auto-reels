@@ -1,4 +1,4 @@
-name: Saddu.com Remotion Studio AI Reels v9
+name: Saddu.com Remotion 6-World Viral Studio v10
 
 on:
   schedule:
@@ -44,6 +44,7 @@ on:
           - 'dark_neon_saas'
           - 'blueprint_whatsapp'
           - 'pastel_viral_mesh'
+          - 'isometric_invoice'
           - 'infinite_canvas'
       custom_topic:
         description: 'Optional custom topic (leave blank for automatic viral trend)'
