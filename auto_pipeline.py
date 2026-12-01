@@ -587,9 +587,12 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         "infinite_canvas",
     ]
     if RENDER_STYLE == "auto_dynamic":
-        fresh_worlds = [w for w in ALL_ANIMATED_WORLDS if w not in used_themes[-4:]] or ALL_ANIMATED_WORLDS
-        chosen_engine = random.choice(fresh_worlds)
-        _append_list(THEMES_FILE, chosen_engine)
+        if CUSTOM_SCRIPT:
+            chosen_engine = "dynamic_storyboard"
+        else:
+            fresh_worlds = [w for w in ALL_ANIMATED_WORLDS if w not in used_themes[-4:]] or ALL_ANIMATED_WORLDS
+            chosen_engine = random.choice(fresh_worlds)
+            _append_list(THEMES_FILE, chosen_engine)
     elif RENDER_STYLE in ALL_ANIMATED_WORLDS or RENDER_STYLE == "ai_from_scratch":
         chosen_engine = RENDER_STYLE
     elif RENDER_STYLE in ENGINES:

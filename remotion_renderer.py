@@ -37,6 +37,8 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
         " ".join(sc.get("ui_items", [])),
     ]).lower()
 
+    if idx >= total - 3 and any(k in text for k in ("9953646502", "विजिट करें", "visit", "सद्दू")) and not any(k in text for k in ("comment", "कमेंट", "पेश है")):
+        return "brand_outro_card"
     if any(k in text for k in ("comment", "कमेंट", "टाइप करें")) and "comment_dm_funnel" not in used:
         used.add("comment_dm_funnel")
         return "comment_dm_funnel"
@@ -54,8 +56,9 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
         ("process_flow_nodes", ("step", "स्टेप", "process", "प्रोसेस", "workflow", "वर्कफ्लो", "system", "सिस्टम")),
         ("equation_cards", ("solution", "सॉल्यूशन", "पेश है", "aasan", "आसान", "combine")),
         ("unified_hub_orbit", ("एक ही प्लेटफॉर्म", "all-in-one", "कस्टमर्स", "customers", "एक्टिविटीज", "hub", "solution", "पेश है")),
-        ("google_search_flip", ("google", "गूगल", "seo", "website", "वेबसाइट", "search", "not found", "rank")),
-        ("ai_voice_call", ("voice", "वॉइस", "call", "कॉल", "receptionist", "फोन")),
+        ("google_search_flip", ("google", "गूगल", "seo", "search", "not found", "rank")),
+        ("unified_hub_orbit", ("e-commerce", "ई-कॉमर्स", "erp", "mobile", "एप्लीकेशन", "app", "website", "वेबसाइट", "टेक्नोलॉजी", "सद्दू", "saddu")),
+        ("ai_voice_call", ("voice", "वॉइस", "receptionist", "calling bot", "auto call")),
         ("cost_slash_invoice", ("salary", "सैलरी", "खर्च", "cost", "save", "बचा", "₹", "rupee", "invoice")),
         ("before_after_battle", ("अब कोई", "अलविदा", "स्मार्ट तरीके", "आसान", "तेज", "autopilot", "auto-pilot", "before", "after")),
         ("revenue_surge_scanner", ("growth", "ग्रोथ", "accelerate", "3x", "roi", "sales", "सेल्स", "revenue", "बढ़ा")),

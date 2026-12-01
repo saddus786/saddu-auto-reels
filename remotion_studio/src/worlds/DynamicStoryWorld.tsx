@@ -25,6 +25,7 @@ interface DynamicProps {
   sceneFrame: number;
   fps: number;
   theme: ThemePalette;
+  headColor?: string;
 }
 
 /**
@@ -33,7 +34,7 @@ interface DynamicProps {
  * 5 rotating kinetic camera transitions, and 8 dynamic light/dark themes so NO two Reels
  * ever look like the same static template!
  */
-export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t, sceneFrame, fps, theme }) => {
+export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t, sceneFrame, fps, theme, headColor }) => {
   const spr = spring({ frame: sceneFrame, fps, config: { damping: 12, stiffness: 190 } });
   const slam = spring({ frame: Math.max(0, sceneFrame - 18), fps, config: { damping: 9, stiffness: 260 } });
   const items = sc.ui_items?.length ? sc.ui_items : ['Auto Follow-up', 'Smart Pipeline', '3X Conversions'];
@@ -70,7 +71,7 @@ export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t
     textAlign: 'center',
     marginBottom: 22,
     lineHeight: 1.12,
-    color: theme.text,
+    color: headColor || theme.text,
   };
 
   if (idx === props.scenes.length - 1 || mod === 'brand_outro_card') {
