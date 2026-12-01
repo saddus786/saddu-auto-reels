@@ -20,7 +20,7 @@ import requests
 from dotenv import load_dotenv
 
 from trend_hunter import fetch_viral_trend_angles
-from content_calendar import pop_next_calendar_slot, mark_calendar_slot_done
+from content_calendar import pop_next_calendar_slot, mark_calendar_slot_done, get_indian_season_context
 from ig_analytics_auditor import run_instagram_audit, summarize_audit_for_prompt
 from html_generator import generate_html_reel, repair_html_reel
 from fallback_reel_builder import build_fallback_html
@@ -123,6 +123,8 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
     elif calendar_slot:
         topic_rule = (
             f"FOLLOW THIS 30-DAY STRATEGIC CALENDAR BRIEF:\n"
+            f"- Current Date & Season: {get_indian_season_context()}\n"
+            f"- Target Industry: {calendar_slot.get('target_industry', 'Indian Business Owners')}\n"
             f"- Topic: {calendar_slot.get('topic')}\n"
             f"- Service: {calendar_slot.get('service_category')}\n"
             f"- Hook Formula: {calendar_slot.get('hook_formula')}\n"
@@ -189,7 +191,7 @@ STRICT RULES:
   - Scene 5 (05 // ENGAGE): Ask viewers to comment the exact `cta_keyword` to receive a free demo/audit link in DM.
   - Scene 6 (06 // CONTACT): Strong direct-response sales CTA mentioning {BRAND_NAME} and calling or WhatsApping {BRAND_PHONE} today!
 - Write `voiceover_hindi` and `subtitle_chunks` in natural **Devanagari Hindi + English tech words** (e.g. "क्या आपकी *Website* Google पर *NOT FOUND* दिखती है?").
-- Keep total voiceover across all 6 scenes crisp (~36 to 45 seconds total)."""
+- Keep total voiceover crisp (~36 to 45s). STRICT ANTI-REPETITION: Tailor EVERY scene directly to the current season, live web trend, and specific target industry — NEVER reuse cliché lines like 'raat ke 2 baje' or '70% leads lost' across different Reels!"""
 
     import time
     models = [model, "gemini-3.6-flash", "gemini-3.5-flash"]
