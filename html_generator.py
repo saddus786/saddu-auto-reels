@@ -8,6 +8,7 @@ import os
 import re
 import json
 import time
+import random
 import requests
 from icon_library import detect_scene_icons
 
@@ -82,6 +83,14 @@ def generate_html_reel(
             "subtitle_chunks": st["chunks"],
         })
 
+    fresh_mood = random.choice([
+        "Pearl White + Royal Cobalt & Emerald Glassmorphism on subtle architectural dot grid",
+        "Warm Ivory Paper + Terracotta Coral & Teal Agency Editorial with soft pastel mesh orbs",
+        "Mint Fresh SaaS + Sky Blue & Deep Slate Cards on clean isometric graph grid",
+        "Soft Lavender Pastel + Electric Violet & Rose Gold with floating frosted cards",
+        "Crisp Sky Blueprint + Sapphire & Amber Gold with dynamic vector flow lines",
+        "Sunlit Peach-Cream + Indigo & Mint with bold rounded SaaS bento cards",
+    ])
     prompt = f"""You are a world-class Creative Director & Motion-Graphics Coder building a **100% ORIGINAL, ZERO-TEMPLATE 1080x1920 vertical Instagram Reel** in a single self-contained HTML file (`<!DOCTYPE html>...</html>`) for **{brand_name}** (Phone/WhatsApp: **{brand_phone}**, Handle: **{brand_handle}**).
 
 ### CRITICAL CREATIVE MANDATE — BUILD EVERYTHING FROM ZERO FOR THIS EXACT SCRIPT!
@@ -98,6 +107,7 @@ def generate_html_reel(
     - Render the scene's `matched_brand_icons` (real multi-color SVGs provided in each scene JSON) as floating glossy icon pills synced to the spoken words!
     - Mix our signature viral animations across scenes based on what fits the script: (a) **Snappy 6-frame Color-Wipe Transitions** between scenes, (b) **Clean Glowing Callout Badges & Smooth Vector Flow Connectors** (STRICTLY NO hand-drawn red circles or scribbles!), (c) **Tilted Red Stamp Slam** (`LEAKAGE!` / `NOT FOUND!` / `SAVED!`) on pain/cost scenes, (d) **Live Interactive Mockups** (sliding CRM Kanban cards, live typing WhatsApp chat with `⚡ 2s AI Reply`, ringing Call Reminder cards, live Google Search bar), (e) **Animated Laser Growth Scanner + Dancing Audio Waveform** on results scenes, and (f) **Animated Mouse Cursor Clicking Comment `Post` + Confetti Burst** on engagement scenes!
 
+### MANDATORY FRESH VISUAL SEED FOR THIS REEL (DO NOT REUSE PREVIOUS REEL LOOKS): {fresh_mood}
 ### VISUAL DIRECTION SEED (Feel free to elevate even further to fit the script)
 {json.dumps(plan["visual_direction"], ensure_ascii=False, indent=2)}
 
@@ -129,7 +139,7 @@ Study EVERY `exact_spoken_voiceover` line below and choreograph custom visuals &
 4. **100% DETERMINISTIC `window.renderFrame(t)`:**
    - Do NOT rely on CSS `@keyframes` for timing. Compute ALL positions, scales, opacities, smooth vector connectors, typing text, counters, and scene switches purely from `t` inside `window.renderFrame(t)`.
    - Show ONLY the active scene (`display: flex`, others `display: none`) where `t >= start_s && t < end_s` (and last scene for `t >= last.start_s`).
-   - Include a snappy 6-frame transition effect between scenes AND continuous gentle motion inside every scene so no two consecutive seconds ever look static!
+   - Include a snappy 6-frame transition effect between scenes (color wipe, slide-in, zoom-punch, 3D flip) AND break every scene into **2–3 progressive visual beats (every 2.5–3.5 seconds)** where new cards, counters, charts, or notifications pop in synced to `t` so NO two consecutive seconds ever look static!
 5. **KINETIC OUTLINED SUBTITLES (`id="subtitle"`, at `bottom: 130px`, max-width `960px`):**
    - Render the active `subtitle_chunks` item for current `t` in bold `52px` white text with crisp black outline (`-webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 6px 0 #000;`), turning `*highlighted*` words into a vibrant accent pill with pop-in scale!
 6. Output **ONLY** the complete, bug-free `<!DOCTYPE html>...</html>` file."""
