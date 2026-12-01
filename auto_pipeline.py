@@ -266,11 +266,12 @@ def _probe_duration(path: Path) -> float:
 def _studio_master_voice(in_audio: Path, out_wav: Path) -> None:
     """Applies commercial broadcast EQ (warm chest bass + crisp presence) + smooth compressor + loudnorm."""
     af = (
-        "highpass=f=75,"
-        "equalizer=f=170:width_type=h:width=120:g=3.2,"
-        "equalizer=f=3200:width_type=h:width=1600:g=2.6,"
-        "acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,"
-        "loudnorm=I=-15:TP=-1.5:LRA=8"
+        "highpass=f=65,"
+        "equalizer=f=145:width_type=h:width=110:g=4.2,"
+        "equalizer=f=3800:width_type=h:width=1200:g=-1.2,"
+        "equalizer=f=8500:width_type=h:width=3000:g=2.4,"
+        "acompressor=threshold=-20dB:ratio=2.8:attack=6:release=85:makeup=2.2,"
+        "loudnorm=I=-15:TP=-1.5:LRA=7"
     )
     subprocess.check_call(
         ["ffmpeg", "-y", "-i", str(in_audio), "-af", af, "-ar", "48000", "-ac", "2", str(out_wav)],
@@ -287,9 +288,9 @@ def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
 
     voice_name = os.environ.get("GEMINI_TTS_VOICE", "Charon" if VOICE_GENDER == "male" else "Aoede")
     style_dir = (
-        "Charismatic, deep, energetic Indian Hindi male commercial ad narrator, persuasive punchy pitch, natural confident Indian accent, viral Reel energy"
+        "Ultra-smooth, velvety, deep luxury Indian male brand-film narrator, rich baritone chest resonance, magnetic confident charm, intimate close-mic studio warmth, crisp natural Indian Hindi accent, persuasive scroll-stopping delivery"
         if VOICE_GENDER == "male"
-        else "Lively, warm, confident Indian Hindi female commercial ad narrator, expressive persuasive pitch, crisp natural Indian Hindi accent, high-energy Reel delivery"
+        else "Silky, warm, captivating luxury Indian female commercial narrator, velvety smooth close-mic studio tone, alluring confident charm, crisp natural Indian Hindi accent, magnetic high-trust brand-film delivery"
     )
     full_transcript = " <short pause> ".join(spoken_lines)
     models = [os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.8-flash-lite-tts"]
