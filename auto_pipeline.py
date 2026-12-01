@@ -572,15 +572,15 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     }
     DYNAMIC_THEME_POOL = [
         "pearl_royal_blue", "mint_saas_light", "lavender_creator", "warm_editorial_sand",
-        "sky_blueprint_clean", "rose_pastel_studio", "midnight_electric_cyan", "indigo_gold_luxury",
+        "sky_blueprint_clean", "rose_pastel_studio",
     ]
     fresh_themes = [th for th in DYNAMIC_THEME_POOL if th not in used_themes[-4:]] or DYNAMIC_THEME_POOL
     chosen_theme_id = random.choice(fresh_themes)
     _append_list(THEMES_FILE, chosen_theme_id)
 
-    if RENDER_STYLE in ("auto_dynamic", "ai_from_scratch"):
+    if RENDER_STYLE == "ai_from_scratch":
         chosen_engine = "ai_from_scratch"
-    elif RENDER_STYLE == "dynamic_storyboard":
+    elif RENDER_STYLE in ("auto_dynamic", "dynamic_storyboard"):
         chosen_engine = "dynamic_storyboard"
     elif RENDER_STYLE in ENGINES:
         chosen_engine = RENDER_STYLE
