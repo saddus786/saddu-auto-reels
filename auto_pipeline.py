@@ -31,6 +31,7 @@ from studio_engines import (
     build_pastel_viral_mesh_html,
 )
 from render_html_reel import verify_html_reel, render_html_to_mp4
+from remotion_renderer import render_with_remotion
 from instagram_publisher import InstagramReelsPublisher
 from cover_generator import generate_reel_cover
 from social_cross_poster import publish_facebook_reel, publish_youtube_short
@@ -63,6 +64,7 @@ def _load_avatar_uri() -> str:
         return f"data:image/jpeg;base64,{b64}"
     return ""
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "gemini").strip().lower()
+USE_REMOTION = os.environ.get("USE_REMOTION", "true").strip().lower() == "true"
 
 
 def _load_list(path: Path) -> list[str]:
@@ -264,7 +266,6 @@ def _probe_duration(path: Path) -> float:
 
 
 def _studio_master_voice(in_audio: Path, out_wav: Path) -> None:
-    """Applies commercial broadcast EQ (warm chest bass + crisp presence) + smooth compressor + loudnorm."""
     af = (
         "highpass=f=65,"
         "equalizer=f=145:width_type=h:width=110:g=4.2,"
@@ -280,12 +281,9 @@ def _studio_master_voice(in_audio: Path, out_wav: Path) -> None:
 
 
 def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
-    """Generates the ENTIRE script in ONE continuous Gemini 3.8 Flash TTS call with speech_metadata.style
-    so the voice is 100% human, persuasive, expressive, and NEVER changes mid-video!"""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key or TTS_ENGINE == "edge":
         return False
-
     voice_name = os.environ.get("GEMINI_TTS_VOICE", "Charon" if VOICE_GENDER == "male" else "Aoede")
     style_dir = (
         "Ultra-smooth, velvety, deep luxury Indian male brand-film narrator, rich baritone chest resonance, magnetic confident charm, intimate close-mic studio warmth, crisp natural Indian Hindi accent, persuasive scroll-stopping delivery"
@@ -293,25 +291,12 @@ def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
         else "Silky, warm, captivating luxury Indian female commercial narrator, velvety smooth close-mic studio tone, alluring confident charm, crisp natural Indian Hindi accent, magnetic high-trust brand-film delivery"
     )
     full_transcript = " <short pause> ".join(spoken_lines)
-    models = [os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.8-flash-lite-tts"]
-
-    for model in models:
+    for model in [os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.8-flash-lite-tts"]:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
             payload = {
-                "contents": [{
-                    "role": "user",
-                    "parts": [{
-                        "text": full_transcript,
-                        "speech_metadata": {"style": style_dir},
-                    }],
-                }],
-                "generationConfig": {
-                    "responseModalities": ["AUDIO"],
-                    "speechConfig": {
-                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
-                    },
-                },
+                "contents": [{"role": "user", "parts": [{"text": full_transcript, "speech_metadata": {"style": style_dir}}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}}},
             }
             resp = requests.post(url, json=payload, timeout=120)
             if resp.status_code != 200:
@@ -325,12 +310,9 @@ def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
             if "wav" in mime:
                 tmp.replace(out_raw)
             else:
-                subprocess.check_call(
-                    ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(tmp), str(out_raw)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
+                subprocess.check_call(["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(tmp), str(out_raw)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 tmp.unlink(missing_ok=True)
-            print(f"[HumanTTS] One-shot expressive voice generated via {model} ({voice_name}, {VOICE_GENDER})!")
+            print(f"[HumanTTS] Luxury voice ready via {model} ({voice_name}, {VOICE_GENDER})")
             return True
         except Exception as e:
             print(f"[HumanTTS] {model} error ({e}), trying next...")
@@ -338,11 +320,7 @@ def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
 
 
 def _detect_pauses(wav_path: Path) -> list[float]:
-    """Finds natural pause midpoints in the continuous human voiceover for crisp scene alignment."""
-    proc = subprocess.run(
-        ["ffmpeg", "-i", str(wav_path), "-af", "silencedetect=noise=-32dB:d=0.22", "-f", "null", "-"],
-        capture_output=True, text=True,
-    )
+    proc = subprocess.run(["ffmpeg", "-i", str(wav_path), "-af", "silencedetect=noise=-32dB:d=0.22", "-f", "null", "-"], capture_output=True, text=True)
     starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", proc.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", proc.stderr)]
     return [(s + e) / 2.0 for s, e in zip(starts, ends)]
@@ -355,41 +333,26 @@ def generate_voiceover_and_timing(plan: dict, proj: Path) -> dict:
     raw_one_shot = clips_dir / "oneshot.wav"
 
     if _one_shot_gemini_human_tts(spoken_lines, raw_one_shot):
-        # Add 0.85s outro breathing tail & apply Studio Broadcast Voice Mastering
         padded = clips_dir / "oneshot_pad.wav"
-        subprocess.check_call(
-            ["ffmpeg", "-y", "-i", str(raw_one_shot), "-af", "apad=pad_dur=0.85", str(padded)],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )
+        subprocess.check_call(["ffmpeg", "-y", "-i", str(raw_one_shot), "-af", "apad=pad_dur=0.85", str(padded)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         _studio_master_voice(padded, proj / "vo.wav")
-        speech_dur = _probe_duration(raw_one_shot)
-        total_dur = _probe_duration(proj / "vo.wav")
-
-        # Align the N scenes using detected natural pauses closest to proportional char boundaries
+        speech_dur, total_dur = _probe_duration(raw_one_shot), _probe_duration(proj / "vo.wav")
         n = len(plan["scenes"])
         char_weights = [max(10, len(line)) for line in spoken_lines]
-        tot_w = sum(char_weights)
-        pauses = _detect_pauses(raw_one_shot)
-        bounds = [0.0]
-        acc = 0
+        tot_w, pauses, bounds, acc = sum(char_weights), _detect_pauses(raw_one_shot), [0.0], 0
         for i in range(n - 1):
             acc += char_weights[i]
             expected = speech_dur * (acc / tot_w)
             best_p = min(pauses, key=lambda pt: abs(pt - expected)) if pauses else expected
-            if abs(best_p - expected) < 1.6 and best_p > bounds[-1] + 1.5:
-                bounds.append(round(best_p, 3))
-            else:
-                bounds.append(round(expected, 3))
+            bounds.append(round(best_p, 3) if (abs(best_p - expected) < 1.6 and best_p > bounds[-1] + 1.5) else round(expected, 3))
         bounds.append(round(total_dur, 3))
-
         scenes_timing, sent_bounds, sfx_events = [], [], []
         for i, sc in enumerate(plan["scenes"]):
             start_s, end_s = bounds[i], bounds[i + 1]
             dur = max(0.5, end_s - start_s)
             raw_chunks = sc.get("subtitle_chunks") or [sc["voiceover_hindi"]]
             cw = [max(4, len(c.replace("*", ""))) for c in raw_chunks]
-            ctot = sum(cw)
-            chunks_timed, c_cur = [], start_s
+            ctot, chunks_timed, c_cur = sum(cw), [], start_s
             for ch_txt, w in zip(raw_chunks, cw):
                 ch_dur = dur * (w / ctot)
                 chunks_timed.append({"text": ch_txt, "start_s": round(c_cur, 3), "end_s": round(c_cur + ch_dur, 3)})
@@ -399,13 +362,11 @@ def generate_voiceover_and_timing(plan: dict, proj: Path) -> dict:
             if i > 0:
                 sfx_events.append({"t": round(max(0.0, start_s - 0.08), 3), "type": "whoosh", "gain": 0.06})
             sfx_events.append({"t": round(start_s + 0.14, 3), "type": "pop" if i < n - 1 else "ding", "gain": 0.075})
-
         timing = {"fps": 30, "duration_s": round(total_dur, 3), "n_frames": int(round(total_dur * 30)), "sent": sent_bounds, "scenes": scenes_timing}
         (proj / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=2), encoding="utf-8")
         (proj / "sfx.json").write_text(json.dumps({"events": sfx_events}, indent=2), encoding="utf-8")
         return timing
 
-    # Fallback: edge-tts + Studio Broadcast Voice Mastering
     pause_s = 0.14
     pause_wav = clips_dir / "pause.wav"
     subprocess.check_call(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(pause_s), str(pause_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -555,7 +516,15 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     print(f"[{run_id}] 6/7 Rendering 1080x1920 30fps MP4 via Playwright Chromium + FFmpeg...")
     final_mp4 = proj / "out" / "final.mp4"
     cover_jpg = proj / "out" / "cover.jpg"
-    render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
+    remotion_dir = BASE_DIR / "remotion_studio"
+    if USE_REMOTION and (remotion_dir / "package.json").exists() and chosen_engine != "infinite_canvas":
+        try:
+            render_with_remotion(remotion_dir, plan, timing, proj / "mix.wav", final_mp4, chosen_engine, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE)
+        except Exception as e:
+            print(f"[{run_id}] Remotion render fallback ({e}) -> using Playwright Luxury Engine...")
+            render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
+    else:
+        render_html_to_mp4(html_path, proj / "mix.wav", final_mp4, timing["n_frames"], fps=30)
     generate_reel_cover(plan, cover_jpg, BRAND_NAME, BRAND_PHONE, avatar_uri=avatar_uri)
 
     if dry_run:

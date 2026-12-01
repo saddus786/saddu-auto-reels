@@ -1,4 +1,4 @@
-name: Saddu.com All-in-One Growth Suite v8
+name: Saddu.com Remotion Studio AI Reels v9
 
 on:
   schedule:
@@ -63,13 +63,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js 20 (for Remotion Studio)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'remotion_studio/package.json'
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install FFmpeg, Devanagari Fonts & Playwright Chromium
+      - name: Install FFmpeg, Devanagari Fonts, Remotion & Playwright
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
@@ -77,6 +84,7 @@ jobs:
           pip install --upgrade pip -q
           pip install -r requirements.txt -q
           playwright install chromium
+          cd remotion_studio && npm install --no-audit --no-fund
 
       - name: Audit IG, Hunt Trends, Render Reel & Publish
         env:
@@ -84,6 +92,7 @@ jobs:
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
           GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
           TTS_ENGINE: 'gemini'
+          USE_REMOTION: 'true'
           VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'auto' }}
           RENDER_STYLE: ${{ github.event.inputs.render_style || 'auto_dynamic' }}
           BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}
