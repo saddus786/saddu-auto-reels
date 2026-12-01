@@ -101,7 +101,7 @@ jobs:
           GEMINI_CODE_MODEL: 'gemini-3.5-flash'
           TTS_ENGINE: 'gemini'
           USE_REMOTION: 'true'
-          VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'auto' }}
+          VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'female' }}
           RENDER_STYLE: ${{ github.event.inputs.render_style || 'auto_dynamic' }}
           BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}
           BRAND_NAME: 'Saddu.com'
