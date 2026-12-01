@@ -89,20 +89,32 @@ jobs:
           cache: 'pip'
 
       - name: Cache Playwright Chromium
+        id: pw-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
 
-      - name: Install FFmpeg, Devanagari Fonts, Remotion & Playwright
+      - name: Cache Remotion node_modules
+        id: nm-cache
+        uses: actions/cache@v4
+        with:
+          path: remotion_studio/node_modules
+          key: remotion-nm-${{ runner.os }}-${{ hashFiles('remotion_studio/package.json') }}
+
+      - name: Fast Setup (Fonts, Python, Remotion & Playwright)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-core fonts-noto-color-emoji
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg
           fc-cache -f
-          pip install --upgrade pip -q
           pip install -r requirements.txt -q
-          playwright install chromium --only-shell || playwright install chromium
-          cd remotion_studio && npm install --no-audit --no-fund
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install chromium --only-shell || playwright install chromium
+          fi
+          if [ "${{ steps.nm-cache.outputs.cache-hit }}" != "true" ]; then
+            cd remotion_studio && npm install --no-audit --no-fund
+          fi
 
       - name: Audit IG, Hunt Trends, Render Reel & Publish
         env:
