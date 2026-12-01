@@ -37,7 +37,11 @@ def _generate_30_slot_calendar(niche: str, brand_name: str, audit_notes: str = "
     model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     prompt = f"""You are the Chief Content Strategist for {brand_name} (Indian agency for: {niche}).
-Create a high-converting **30-Reel Strategic Content Calendar** designed to maximize inbound calls, WhatsApp inquiries, saves, and shares from Indian business owners (clinics, salons, real estate, cafes, D2C, coaching, factories, service businesses).
+Create a high-converting **30-Reel Strategic Content Calendar** designed to maximize inbound calls, WhatsApp inquiries, saves, and shares following Saddu.com's EXACT TARGET CUSTOMER PRIORITY:
+- **#1 TOP PRIORITY (~35% of Reels — 10-11 Reels):** **Manufacturers** (any product manufacturer / factory owners: machinery, textiles, packaging, hardware, FMCG, pharma, plastics, electronics, furniture, industrial goods — B2B catalog websites, dealer-distributor CRM, bulk inquiry automation, Google & AI Search ranking).
+- **#2 HIGH PRIORITY (~20% of Reels — 6 Reels):** **Exporters** (out-of-country B2B trade — international timezone 24/7 WhatsApp & AI Voice response, global export SEO, overseas buyer CRM follow-up automation).
+- **#3 PRIORITY (~20% of Reels — 6 Reels):** **Traders, Wholesalers & Suppliers** (bulk B2B orders, IndiaMART/TradeIndia lead leakage prevention, fast quotation & WhatsApp follow-up CRM).
+- **#4 BROAD COVERAGE (~25% of Reels — 7-8 Reels):** **Service Providers & All Small-to-Large Businesses** (clinics, real estate, salons, coaching, D2C, agencies, local & enterprise businesses).
 
 {audit_notes}
 

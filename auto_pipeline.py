@@ -192,7 +192,7 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
         topic_rule = f"MUST focus specifically on this service pillar: {chosen_pillar}. Do NOT repeat any of these previous topics: {avoid_topics}."
 
     prompt = f"""You are the Chief Growth & Creative Director for {BRAND_NAME} (Phone/WhatsApp: {BRAND_PHONE}), an Indian Website Development, WhatsApp/Instagram Automation, Custom CRM, SEO & Digital Marketing Automation agency.
-Your #1 goal: generate MAXIMUM inbound phone calls, WhatsApp messages, and comment DMs from Indian business owners.
+Your #1 goal: generate MAXIMUM inbound phone calls, WhatsApp messages, and comment DMs from Saddu.com's exact target audience (Priority #1: Product Manufacturers & Factory Owners; Priority #2: International Exporters; Priority #3: Traders, Wholesalers & Suppliers; Priority #4: Service Providers & all small-to-large businesses).
 
 {topic_rule}
 
