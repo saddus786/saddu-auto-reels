@@ -1,0 +1,120 @@
+{
+  "audited_at_ist": "2026-12-01 23:34 IST",
+  "total_reels_audited": 24,
+  "winning_engine": null,
+  "winning_voice": null,
+  "top_reels": [
+    {
+      "id": "18132586093588813",
+      "permalink": "https://www.instagram.com/reel/Dd010oysTdA/",
+      "ist_hour": 14,
+      "caption_preview": "Ai automation",
+      "likes": 6,
+      "comments": 1,
+      "views": 175,
+      "reach": 134,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 63.0
+    },
+    {
+      "id": "18014799284748653",
+      "permalink": "https://www.instagram.com/reel/Dd3ltrgsidC/",
+      "ist_hour": 16,
+      "caption_preview": "",
+      "likes": 5,
+      "comments": 0,
+      "views": 178,
+      "reach": 123,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 56.3
+    },
+    {
+      "id": "18104479232251037",
+      "permalink": "https://www.instagram.com/reel/DdemCRqMjOK/",
+      "ist_hour": 23,
+      "caption_preview": "",
+      "likes": 9,
+      "comments": 1,
+      "views": 135,
+      "reach": 94,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 52.0
+    },
+    {
+      "id": "17910283833492877",
+      "permalink": "https://www.instagram.com/reel/DdyV7Rzxkh8/",
+      "ist_hour": 15,
+      "caption_preview": "Web automation in rajkot",
+      "likes": 8,
+      "comments": 0,
+      "views": 114,
+      "reach": 91,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 43.3
+    },
+    {
+      "id": "17930128641405009",
+      "permalink": "https://www.instagram.com/reel/Ddtmg32M6eE/",
+      "ist_hour": 19,
+      "caption_preview": "AI को काम दिया… अब Boss आराम कर रहा है 😂🤖",
+      "likes": 10,
+      "comments": 0,
+      "views": 117,
+      "reach": 77,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 43.0
+    }
+  ],
+  "weakest_reels": [
+    {
+      "id": "18436689664183997",
+      "permalink": "https://www.instagram.com/reel/DdbUchHM_QA/",
+      "ist_hour": 16,
+      "caption_preview": "#websitedevelopment",
+      "likes": 2,
+      "comments": 0,
+      "views": 40,
+      "reach": 21,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 12.2
+    },
+    {
+      "id": "18096793148376019",
+      "permalink": "https://www.instagram.com/reel/DdycBLUsSxJ/",
+      "ist_hour": 16,
+      "caption_preview": "Ai atomactions agency website business growth information about the meeting 🤝💯",
+      "likes": 2,
+      "comments": 0,
+      "views": 27,
+      "reach": 21,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 10.2
+    },
+    {
+      "id": "18088558310234508",
+      "permalink": "https://www.instagram.com/reel/DdbgWRAMBud/",
+      "ist_hour": 18,
+      "caption_preview": "",
+      "likes": 2,
+      "comments": 0,
+      "views": 29,
+      "reach": 19,
+      "saved": 0,
+      "shares": 0,
+      "viral_score": 10.2
+    }
+  ],
+  "best_posting_hours_ist": [
+    "15:00 IST (avg score 43.3)",
+    "19:00 IST (avg score 43.0)",
+    "23:00 IST (avg score 31.4)",
+    "14:00 IST (avg score 22.4)"
+  ]
+}
