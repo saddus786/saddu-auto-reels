@@ -587,8 +587,10 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     else:
         chosen_engine = "ai_from_scratch"
 
-    final_mp4 = proj / "final.mp4"
-    cover_jpg = proj / "cover.jpg"
+    out_dir = proj / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    final_mp4 = out_dir / "final.mp4"
+    cover_jpg = out_dir / "cover.jpg"
     remotion_dir = BASE_DIR / "remotion_studio"
 
     if chosen_engine == "ai_from_scratch":
