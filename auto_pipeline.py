@@ -252,7 +252,7 @@ STRICT HIGH-CONVERSION DIRECT-RESPONSE COPYWRITING RULES:
 - Keep total voiceover across all 6 scenes crisp (~34 to 42 seconds total) UNLESS an exact custom script is provided above (in which case keep EVERY word of the user's script verbatim!)."""
 
     import time
-    models = [model, "gemini-3.6-flash", "gemini-3.5-flash"]
+    models = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash"]))
     last_err = None
     for attempt in range(3):
         for m in models:
@@ -282,7 +282,28 @@ STRICT HIGH-CONVERSION DIRECT-RESPONSE COPYWRITING RULES:
             except Exception as e:
                 last_err = f"{m} error: {e}"
                 time.sleep(4)
-    raise RuntimeError(f"Creative brief failed after retries: {last_err}")
+    print(f"[CreativeDirector] All Gemini models busy ({last_err}) -> activating Bulletproof B2B Fallback!")
+    if exact_user_scenes:
+        heads = ["Business Growth Alert", "Stop Losing Leads", "Saddu.com AI System", "Smart CRM Automation", "Zero Manual Chaos", f"Call {BRAND_PHONE} Today"]
+        return {
+            "topic": "Custom B2B Automation Reel", "service_category": "Custom CRM", "cta_keyword": "CRM",
+            "visual_direction": {"theme_name": "Pearl Luxury SaaS", "is_dark": False, "accent_primary": "#2563eb", "accent_secondary": "#10b981"},
+            "scenes": [{"tag": f"0{i+1}", "headline": heads[i % 6], "voiceover_hindi": exact_user_scenes[i], "subtitle_chunks": [exact_user_scenes[i]], "ui_items": ["2-Sec AI Reply", "Smart CRM", "3X Sales"]} for i in range(6)],
+            "caption": f"Apne business ko 24/7 autopilot par laayein {BRAND_NAME} ke saath! Call/WhatsApp: {BRAND_PHONE} #SadduCom #BusinessAutomation",
+        }
+    return {
+        "topic": "Factory & Export AI CRM Automation", "service_category": "Custom CRM", "cta_keyword": "CRM",
+        "visual_direction": {"theme_name": "Mint SaaS Luxury", "is_dark": False, "accent_primary": "#059669", "accent_secondary": "#2563eb"},
+        "scenes": [
+            {"tag": "01", "headline": "70% Factory Leads Lost!", "voiceover_hindi": "क्या आपकी फैक्ट्री और एक्सपोर्ट की हॉट लीड्स भी लेट रिप्लाई से कॉम्पिटिटर ले जा रहा है?", "subtitle_chunks": ["क्या आपकी *Factory* और *Export* लीड्स", "लेट रिप्लाई से *Competitor* ले जा रहा है?"], "ui_items": ["Missed Buyer Calls", "Excel Chaos", "Slow Follow-up"]},
+            {"tag": "02", "headline": "Late Quote = Lost Deal", "voiceover_hindi": "आज जो सप्लायर दो सेकंड में कोटेशन और व्हाट्सऐप रिप्लाई देता है, बल्क ऑर्डर वही जीतता है!", "subtitle_chunks": ["जो *2 Second* में Quote भेजे", "*Bulk Order* वही जीतता है!"], "ui_items": ["4 Hr Manual Delay", "Buyer Ignored PDF", "Lost Deal"]},
+            {"tag": "03", "headline": "Saddu.com B2B Smart CRM", "voiceover_hindi": "पेश है Saddu.com का स्मार्ट बी-टू-बी सीआरएम और व्हाट्सऐप एआई ऑटोमेशन सिस्टम!", "subtitle_chunks": ["पेश है *Saddu.com* का", "*Smart B2B CRM* & *WhatsApp AI*!"], "ui_items": ["2-Sec Auto Catalog", "GST Quote Ready", "Auto Team Assign"]},
+            {"tag": "04", "headline": "3X Faster Export Deals", "voiceover_hindi": "हर इंडियामार्ट और एक्सपोर्ट इन्क्वायरी पर ऑटो रिप्लाई, कॉल रिमाइंडर और तीन गुना तेज डील क्लोजिंग!", "subtitle_chunks": ["*Zero Lead Leakage* &", "*3X Faster* Deal Closing!"], "ui_items": ["Zero Missed Leads", "Auto Follow-ups", "Save ₹40,000/mo"]},
+            {"tag": "05", "headline": "Comment CRM For Free Demo", "voiceover_hindi": "अपनी फैक्ट्री का फ्री लाइव एआई डेमो पाने के लिए अभी कमेंट करें CRM!", "subtitle_chunks": ["फ्री लाइव डेमो के लिए", "अभी Comment करें *CRM*!"], "ui_items": ["Free Factory Audit", "Live CRM Demo", "Instant DM Link"]},
+            {"tag": "06", "headline": "Call Saddu.com Today", "voiceover_hindi": "आज ही विजिट करें Saddu.com या कॉल और व्हाट्सऐप करें 9953646502 पर!", "subtitle_chunks": ["Visit *Saddu.com* or Call", "*9953646502* Today!"], "ui_items": [BRAND_PHONE]},
+        ],
+        "caption": f"Apni Factory aur Export business ki leads 3X speed se close karein {BRAND_NAME} ke saath! Comment CRM ya Call/WhatsApp {BRAND_PHONE}. #ManufacturersIndia #ExportersIndia #SadduCom",
+    }
 
 
 def _tts_single_clip(text: str, out_mp3: Path) -> None:

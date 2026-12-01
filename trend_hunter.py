@@ -34,7 +34,7 @@ def fetch_viral_trend_angles(niche: str, used_topics: list[str]) -> str:
     if not api_key:
         return get_current_seasonal_context()
 
-    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+    model = "gemini-3.5-flash-lite"
     avoid = ", ".join(used_topics[-15:]) or "None"
     season_ctx = get_current_seasonal_context()
     prompt = (
