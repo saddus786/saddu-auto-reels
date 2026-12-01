@@ -206,7 +206,9 @@ def render_with_remotion(
         f"--props={props_file.resolve()}",
         "--codec=h264",
         "--audio-codec=aac",
-        "--jpeg-quality=92",
+        "--jpeg-quality=85",
+        "--x264-preset=veryfast",
+        "--concurrency=100%",
     ]
     print(f"[Remotion] Rendering {timing['n_frames']} frames ({style_mode}) with spring physics...")
     subprocess.check_call(cmd, cwd=str(remotion_dir))

@@ -88,6 +88,12 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
       - name: Install FFmpeg, Devanagari Fonts, Remotion & Playwright
         run: |
           sudo apt-get update -qq
@@ -95,7 +101,7 @@ jobs:
           fc-cache -f
           pip install --upgrade pip -q
           pip install -r requirements.txt -q
-          playwright install chromium
+          playwright install chromium --only-shell || playwright install chromium
           cd remotion_studio && npm install --no-audit --no-fund
 
       - name: Audit IG, Hunt Trends, Render Reel & Publish
