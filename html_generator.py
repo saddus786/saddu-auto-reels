@@ -1,6 +1,6 @@
 """AI Motion-Graphics Director v15 (100% Zero-Template From-Scratch Bespoke Visual Engine):
 - Builds EVERY Reel's theme, color palette, background texture, custom SVG illustrations,
-  copy-pen hand-drawn arrows/underlines, step-by-step popups, and scene transitions FROM ZERO
+  crisp SaaS glowing callouts & smooth vector connectors, step-by-step popups, and scene transitions FROM ZERO
   matched directly to each exact spoken Hindi/English sentence!
 - Injects real Founder Avatar photo (__FOUNDER_AVATAR__) + live ringing 9953646502 call pill
 - Deterministic 30fps window.renderFrame(t) with zero external CDNs."""
@@ -86,15 +86,17 @@ def generate_html_reel(
 
 ### CRITICAL CREATIVE MANDATE — BUILD EVERYTHING FROM ZERO FOR THIS EXACT SCRIPT!
 - **ZERO REUSED TEMPLATES:** Do NOT use any generic dark-red dashboard or fixed 9-tile grid! Invent a **completely fresh visual identity, color palette, background texture, layout composition, custom SVG icons, and animation choreography** crafted specifically for this script's story!
-- **1-ON-1 COPY-PEN / IPAD EXPLAINER + AGENCY MOTION GRAPHICS FEEL:**
+- **CLEAN LUXURY SAAS + 1-ON-1 AGENCY MOTION GRAPHICS FEEL:**
   Make the viewer feel like a sharp human consultant is sitting across from them, drawing and explaining 1-on-1 why this is urgent for their business:
-  - Invent a **bright, light, ultra-clean editorial palette** (unless the script specifically demands a dark mood) with subtle custom background texture (e.g., fine notebook/graph paper grid, soft pastel mesh blobs, architectural dotted canvas, or crisp warm ivory paper).
-  - Include **animated hand-drawn SVG pen strokes** (`stroke-dasharray` + `stroke-dashoffset` animating smoothly with scene progress `p`!): curved arrows pointing between items, hand-drawn highlighter underlines/circles around key pain points or metrics, and step-by-step progressive reveals where each spoken concept pops onto screen right as the narrator says it!
-  - Draw **custom inline SVG illustrations & rich interactive UI mockups** matching EACH exact spoken sentence (e.g., if the sentence talks about missed leads & forgotten follow-ups, animate red alert cards piling up + a hand-drawn red circle around "LOST"; if it talks about Smart CRM / Sales Pipeline / WhatsApp Auto-Followup / Call Reminders / Team Tasks, actually draw an animated Sales Pipeline board, live WhatsApp chat bubbles popping in, ringing Call Reminder popups, and Team checkboxes ticking live!).
+  - **MANDATORY BRIGHT LUXURY LIGHT THEME (DARK/BLACK BACKGROUNDS STRICTLY BANNED!):**
+    - `body` background MUST be a vibrant, luminous **LIGHT** gradient/mesh (`#ffffff`, `#f8fafc`, `#eef4ff`, `#ecfdf5`, `#fff7ed`, `#f5f3ff`, `#f0f9ff`) with soft pastel glowing orbs + subtle architectural dot/notebook grid (`rgba(15,23,42,0.07)`).
+    - NEVER use black, charcoal, or dark navy backgrounds (`#000`, `#07090f`, `#0b0f19`, `#111827`). Use crisp pure-white floating cards (`#ffffff`), rich colored borders, soft luxury shadows (`0 28px 70px rgba(15,23,42,0.12)`), vibrant accent pills, and crisp `#0f172a` dark slate text!
+  - Use **clean, crisp luxury SaaS animations** (NO messy hand-drawn red circles or scribbles!): smooth glowing badge highlights, crisp vector flow arrows, step-by-step progressive card reveals, and floating pop-ups timed to each spoken concept!
+  - Draw **custom inline SVG illustrations & rich interactive UI mockups** matching EACH exact spoken sentence (e.g., if the sentence talks about missed leads & forgotten follow-ups, animate red alert cards piling up with a crisp glowing red "LOST" status badge; if it talks about Smart CRM / Sales Pipeline / WhatsApp Auto-Followup / Call Reminders / Team Tasks, actually draw an animated Sales Pipeline board, live WhatsApp chat bubbles popping in, ringing Call Reminder popups, and Team checkboxes ticking live!).
   - Give **EVERY scene (1 to 6) a DIFFERENT layout structure AND a DIFFERENT kinetic transition** (color-wipe flash, slide-wipe, zoom-punch, 3D tilt-in, card-fan) so there is NEVER a repetitive pattern!
   - **COMPLETE VIRAL MOTION-GRAPHICS TOOLKIT (NEVER DROP THESE DETAILS!):**
     - Render the scene's `matched_brand_icons` (real multi-color SVGs provided in each scene JSON) as floating glossy icon pills synced to the spoken words!
-    - Mix our signature viral animations across scenes based on what fits the script: (a) **Snappy 6-frame Color-Wipe Transitions** between scenes, (b) **Hand-Drawn Copy-Pen SVG Arrows, Underlines & Circles** (`stroke-dashoffset` animating live), (c) **Tilted Red Stamp Slam** (`LEAKAGE!` / `NOT FOUND!` / `SAVED!`) on pain/cost scenes, (d) **Live Interactive Mockups** (sliding CRM Kanban cards, live typing WhatsApp chat with `⚡ 2s AI Reply`, ringing Call Reminder cards, live Google Search bar), (e) **Animated Laser Growth Scanner + Dancing Audio Waveform** on results scenes, and (f) **Animated Mouse Cursor Clicking Comment `Post` + Confetti Burst** on engagement scenes!
+    - Mix our signature viral animations across scenes based on what fits the script: (a) **Snappy 6-frame Color-Wipe Transitions** between scenes, (b) **Clean Glowing Callout Badges & Smooth Vector Flow Connectors** (STRICTLY NO hand-drawn red circles or scribbles!), (c) **Tilted Red Stamp Slam** (`LEAKAGE!` / `NOT FOUND!` / `SAVED!`) on pain/cost scenes, (d) **Live Interactive Mockups** (sliding CRM Kanban cards, live typing WhatsApp chat with `⚡ 2s AI Reply`, ringing Call Reminder cards, live Google Search bar), (e) **Animated Laser Growth Scanner + Dancing Audio Waveform** on results scenes, and (f) **Animated Mouse Cursor Clicking Comment `Post` + Confetti Burst** on engagement scenes!
 
 ### VISUAL DIRECTION SEED (Feel free to elevate even further to fit the script)
 {json.dumps(plan["visual_direction"], ensure_ascii=False, indent=2)}
@@ -118,11 +120,14 @@ Study EVERY `exact_spoken_voiceover` line below and choreograph custom visuals &
    - Top-right (`top: 78px; right: 44px`): Vibrant green pill (`#16a34a`) with an animated ringing phone SVG icon (`rotate(${{Math.sin(t*22)*14}}deg)` + pulsing ring driven by `t`) and **`{brand_phone}`**.
    - NEVER display `01 // HOOK`, `02 // PROBLEM`, or `1/6` tags anywhere.
    - Final scene (Scene 6): Large `145px` circular `<img src="__FOUNDER_AVATAR__">` + bold `{brand_name}` + huge `{brand_phone}` + animated `WhatsApp Now` & `Call Now` buttons!
-3. **BOLD FULL-STAGE DENSITY (ZERO EMPTY WHITESPACE):**
-   - Main visual stage occupies `top: 195px` to `bottom: 320px` (width `960px`, centered).
-   - Every scene must fill the stage boldly with large crisp typography (headlines `56-68px`, card labels `26-34px`), rich custom SVGs, floating callouts, animated connectors, and micro-motion on EVERY frame!
+3. **ZERO EMPTY SPACE — MANDATORY FULL-HEIGHT 3-ZONE VERTICAL STACK (`top: 185px` to `bottom: 295px`, height `1440px`, width `980px`):**
+   - NEVER put a single small card at the top leaving 50% blank space below!
+   - Every scene container MUST use `position:absolute; top:185px; bottom:295px; left:50px; right:50px; display:flex; flex-direction:column; justify-content:space-between; gap:24px;` and ALWAYS fill ALL 3 vertical zones from top to bottom:
+     - **ZONE A — TOP HEADER (~220px):** Bold `62-70px` high-contrast headline + floating glossy `matched_brand_icons` pills + animated status tag.
+     - **ZONE B — CENTER HERO UI (~720px, `flex: 1`):** Oversized, richly animated primary visual (full-height Excel/CRM Kanban/WhatsApp iPhone/Growth Chart/Comment Box/Founder Contact Card) with crisp glowing highlight pills, smooth animated flow connectors (no hand-drawn red circles), sliding cards, live counters, and red stamp slams.
+     - **ZONE C — BOTTOM LIVE ACTION DECK (~340px):** A second rich animated card/strip directly beneath Zone B (e.g., 3 giant animated KPI metric boxes, live WhatsApp/CRM notification toast stack, animated 3-step `Step 1 → Step 2 → Step 3` flow bar, or Before-vs-After impact pills) so the entire screen from `y=185px` down to `y=1625px` is 100% lush, filled, and alive on EVERY frame!
 4. **100% DETERMINISTIC `window.renderFrame(t)`:**
-   - Do NOT rely on CSS `@keyframes` for timing. Compute ALL positions, scales, opacities, `strokeDashoffset` pen-draw animations, typing text, counters, and scene switches purely from `t` inside `window.renderFrame(t)`.
+   - Do NOT rely on CSS `@keyframes` for timing. Compute ALL positions, scales, opacities, smooth vector connectors, typing text, counters, and scene switches purely from `t` inside `window.renderFrame(t)`.
    - Show ONLY the active scene (`display: flex`, others `display: none`) where `t >= start_s && t < end_s` (and last scene for `t >= last.start_s`).
    - Include a snappy 6-frame transition effect between scenes AND continuous gentle motion inside every scene so no two consecutive seconds ever look static!
 5. **KINETIC OUTLINED SUBTITLES (`id="subtitle"`, at `bottom: 130px`, max-width `960px`):**

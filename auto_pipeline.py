@@ -133,7 +133,7 @@ def _normalize_hindi_for_tts(text: str) -> str:
     """Ironclad phonetic normalizer so TTS NEVER mispronounces Saddu.com or 9953646502."""
     t = text
     # Catch English, Devanagari, and common typo/slur variants of Saddu.com
-    t = re.sub(r"(?:saddu\s*\.?\s*com|saddudotcom|सद्दू\s*\.?\s*कॉम|सद्दू\s+डॉट\s+कॉम|सदू\s*\.?\s*कॉम|साद्दू\s*\.?\s*कॉम|साथियो\s*\.?\s*कॉम)", "सद-दू डॉट कॉम", t, flags=re.IGNORECASE)
+    t = re.sub(r"(?:saddu\s*\.?\s*com|saddudotcom|सद्दू\s*\.?\s*कॉम|सद्दू\s+डॉट\s+कॉम|सदू\s*\.?\s*कॉम|साद्दू\s*\.?\s*कॉम|साथियो\s*\.?\s*कॉम)", "सद्दू डॉट कॉम", t, flags=re.IGNORECASE)
     # Lock 9953646502 in any spaced/dashed format to exact unambiguous spoken Hindi-English digits
     t = re.sub(r"9[\s-]*9[\s-]*5[\s-]*3[\s-]*6[\s-]*4[\s-]*6[\s-]*5[\s-]*0[\s-]*2", "डबल नाइन, फाइव थ्री, सिक्स फोर, सिक्स फाइव, ज़ीरो टू", t)
     t = t.replace("24/7", "24 घंटे").replace("24x7", "24 घंटे")
@@ -202,7 +202,7 @@ LIVE VIRAL TRENDS IN OUR NICHE:
 {audit_notes}
 
 Choose a **COMPLETELY DIFFERENT visual theme & color mood** from recent themes: {avoid_themes}.
-Rotate boldly across distinct viral aesthetics (Royal Google-Search Blue Glow, Clean Apple SaaS White + Emerald, Pitch-Black Obsidian + Neon Coral, Soft Pastel Mesh + Crisp White Cards, Editorial Blueprint Grid + Electric Blue, Deep Indigo + Amber Gold).
+ALWAYS use BRIGHT, LUMINOUS, LUXURY LIGHT-THEME aesthetics (`"is_dark": false` — NEVER dark/black backgrounds!). Rotate boldly across fresh light palettes: Pearl White + Royal Blue Mesh, Warm Ivory Copy-Pen Paper + Coral/Teal, Mint Fresh SaaS + Emerald, Soft Lavender Pastel + Violet, Crisp Sky Blueprint + Cobalt, Peach-Cream Luxury Light + Indigo.
 
 Return STRICT JSON only (no markdown fences) matching this exact schema:
 {{
