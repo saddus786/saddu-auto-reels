@@ -54,6 +54,54 @@ NICHE = os.environ.get(
     "Website Development, Custom CRM, WhatsApp & Instagram Automation, AI Chatbots, AI Voice Assistants, SEO, Mobile Apps & Full AI Business Automation",
 )
 CUSTOM_TOPIC = os.environ.get("CUSTOM_TOPIC", "").strip()
+CUSTOM_SCRIPT = os.environ.get("CUSTOM_SCRIPT", "").strip()
+# Auto-detect if user pasted a full multi-sentence script into custom_topic
+if not CUSTOM_SCRIPT and CUSTOM_TOPIC and (len(CUSTOM_TOPIC.split()) >= 12 or "\n" in CUSTOM_TOPIC or "।" in CUSTOM_TOPIC):
+    CUSTOM_SCRIPT = CUSTOM_TOPIC
+    CUSTOM_TOPIC = ""
+
+
+def _split_custom_script_into_6_scenes(raw_script: str) -> list[str]:
+    """Splits user's EXACT script cleanly into 6 balanced scenes WITHOUT changing a single word."""
+    cleaned = re.sub(r"\*\*|__", "", raw_script).strip()
+    raw_lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+    sentences: list[str] = []
+    for ln in raw_lines:
+        parts = [p.strip() for p in re.split(r"(?<=[।?!.])\s+", ln) if p.strip()]
+        sentences.extend(parts or [ln])
+    if not sentences:
+        return [cleaned] * 6
+    if len(sentences) <= 6:
+        # Pad by splitting longest sentence on comma/conjunction if fewer than 6
+        while len(sentences) < 6:
+            idx = max(range(len(sentences)), key=lambda i: len(sentences[i]))
+            s = sentences[idx]
+            mid = len(s) // 2
+            split_at = s.find(",", mid // 2)
+            if split_at == -1:
+                split_at = s.find(" ", mid)
+            if split_at <= 0:
+                break
+            sentences[idx:idx+1] = [s[:split_at+1].strip(), s[split_at+1:].strip()]
+        while len(sentences) < 6:
+            sentences.append(sentences[-1])
+        return sentences[:6]
+    # Group >6 sentences evenly into 6 scenes preserving exact order & wording
+    total_chars = sum(len(s) for s in sentences)
+    target = max(1, total_chars / 6.0)
+    buckets: list[list[str]] = [[] for _ in range(6)]
+    b_idx = 0
+    for i, s in enumerate(sentences):
+        remaining_sents = len(sentences) - i
+        remaining_buckets = 6 - b_idx
+        if remaining_sents == remaining_buckets:
+            buckets[b_idx].append(s)
+            b_idx += 1
+        else:
+            buckets[b_idx].append(s)
+            if b_idx < 5 and sum(len(x) for x in buckets[b_idx]) >= target * 0.88:
+                b_idx += 1
+    return [" ".join(b).strip() for b in buckets]
 _vg = os.environ.get("VOICE_GENDER", "auto").strip().lower()
 VOICE_GENDER = ("male" if (datetime.now().hour // 2) % 2 == 0 else "female") if _vg == "auto" else _vg
 RENDER_STYLE = os.environ.get("RENDER_STYLE", "auto_dynamic").strip().lower()
@@ -119,7 +167,17 @@ def generate_creative_brief(used_topics: list[str], used_themes: list[str], tren
         "Full Business AI & Digital Marketing Automation (replace ₹65,000/mo manual chaos with 24x7 AI agents)",
     ]
     chosen_pillar = random.choice([p for p in pillars if p.split("(")[0].strip().lower() not in avoid_topics.lower()] or pillars)
-    if CUSTOM_TOPIC:
+    exact_user_scenes: list[str] | None = None
+    if CUSTOM_SCRIPT:
+        exact_user_scenes = _split_custom_script_into_6_scenes(CUSTOM_SCRIPT)
+        numbered = "\n".join(f"  Scene {i+1}: {line}" for i, line in enumerate(exact_user_scenes))
+        topic_rule = (
+            "CRITICAL — USER PROVIDED AN EXACT CUSTOM SCRIPT! DO NOT REWRITE OR CHANGE THE VOICEOVER WORDS!\n"
+            "You MUST use these EXACT 6 voiceover_hindi lines verbatim in scenes 1 to 6, and design ultra-convincing, "
+            "high-contrast visual headlines, subtitle_chunks, and ui_items that match EACH exact sentence:\n"
+            f"{numbered}"
+        )
+    elif CUSTOM_TOPIC:
         topic_rule = f"Use this exact topic: {CUSTOM_TOPIC}."
     elif calendar_slot:
         topic_rule = (
@@ -181,16 +239,17 @@ Return STRICT JSON only (no markdown fences) matching this exact schema:
   "caption": "High-converting Hinglish Instagram Reel caption with strong hook, bulleted value, Comment CTA ('Comment [KEYWORD]'), direct WhatsApp/Call CTA ({BRAND_NAME}, {BRAND_PHONE}), and 10 targeted Indian business hashtags."
 }}
 
-STRICT RULES:
+STRICT HIGH-CONVERSION DIRECT-RESPONSE COPYWRITING RULES:
+- BANNED: Generic, boring textbook lines like "Aaj kal AI bahut zaroori hai" or "Apna business grow karein". Write like a top Indian B2B sales closer (Alex Hormozi Value Equation + Indian founder pain psychology) so business owners feel immediate urgency to call {BRAND_PHONE}!
 - Create EXACTLY 6 scenes:
-  - Scene 1 (01 // HOOK): Pattern-interrupt question or shock stat that stops Indian business owners mid-scroll.
-  - Scene 2 (02 // PROBLEM): Real revenue leak (customers going to competitors, missed inquiries, zero Google visibility).
-  - Scene 3 (03 // SOLUTION): How {BRAND_NAME}'s exact system fixes it visually (live UI demo).
-  - Scene 4 (04 // RESULTS): Concrete proof / 3x growth / 24/7 automation checklist or ROI bars.
-  - Scene 5 (05 // ENGAGE): Ask viewers to comment the exact `cta_keyword` to receive a free demo/audit link in DM.
-  - Scene 6 (06 // CONTACT): Strong direct-response sales CTA mentioning {BRAND_NAME} and calling or WhatsApping {BRAND_PHONE} today!
-- Write `voiceover_hindi` and `subtitle_chunks` in natural **Devanagari Hindi + English tech words** (e.g. "क्या आपकी *Website* Google पर *NOT FOUND* दिखती है?").
-- Keep total voiceover across all 6 scenes crisp (~34 to 42 seconds total)."""
+  - Scene 1 (01 // HOOK): Brutal scroll-stopping pattern-interrupt with a specific ₹-rupee loss, wasted ad spend, or relatable founder headache (e.g. "Ads pe ₹50,000 kharch kiye, par 2 ghante late reply se hot client competitor le gaya!").
+  - Scene 2 (02 // PROBLEM): Twist the knife on real operational chaos (missed WhatsApp leads, Excel sheet mess, staff chhutti/busy, zero follow-up, Google par NOT FOUND).
+  - Scene 3 (03 // SOLUTION): Present {BRAND_NAME}'s exact unfair-advantage system with concrete speed & mechanism (2-second WhatsApp AI reply, auto-CRM pipeline, 24x7 AI Voice calling, automated follow-ups).
+  - Scene 4 (04 // RESULTS): Hard Before-vs-After ROI proof (save ₹35,000+/month staff overhead, 3X faster conversions, 0% missed leads, team on auto-pilot).
+  - Scene 5 (05 // ENGAGE): Zero-risk irresistible offer — ask viewers to comment the exact `cta_keyword` to get a FREE Live Demo + Custom Automation Blueprint in DM.
+  - Scene 6 (06 // CONTACT): High-authority direct-response closing CTA mentioning {BRAND_NAME} and calling or WhatsApping {BRAND_PHONE} today!
+- Write `voiceover_hindi` and `subtitle_chunks` in punchy, natural **Devanagari Hindi + English business words** (e.g. "क्या आपकी *Website* Google पर *NOT FOUND* दिखती है?").
+- Keep total voiceover across all 6 scenes crisp (~34 to 42 seconds total) UNLESS an exact custom script is provided above (in which case keep EVERY word of the user's script verbatim!)."""
 
     import time
     models = [model, "gemini-3.6-flash", "gemini-3.5-flash"]
@@ -214,7 +273,12 @@ STRICT RULES:
                     continue
                 resp.raise_for_status()
                 raw = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(raw)
+                data = json.loads(raw)
+                if exact_user_scenes and isinstance(data.get("scenes"), list):
+                    for i, exact_line in enumerate(exact_user_scenes):
+                        if i < len(data["scenes"]):
+                            data["scenes"][i]["voiceover_hindi"] = exact_line
+                return data
             except Exception as e:
                 last_err = f"{m} error: {e}"
                 time.sleep(4)
