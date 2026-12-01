@@ -83,7 +83,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.5-flash-lite'
           GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
-          TTS_ENGINE: 'edge'
+          TTS_ENGINE: 'gemini'
           VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'auto' }}
           RENDER_STYLE: ${{ github.event.inputs.render_style || 'auto_dynamic' }}
           BATCH_COUNT: ${{ github.event.inputs.batch_count || '1' }}

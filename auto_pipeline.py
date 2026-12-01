@@ -62,7 +62,7 @@ def _load_avatar_uri() -> str:
         b64 = base64.b64encode(AVATAR_FILE.read_bytes()).decode("ascii")
         return f"data:image/jpeg;base64,{b64}"
     return ""
-TTS_ENGINE = os.environ.get("TTS_ENGINE", "edge").strip().lower()
+TTS_ENGINE = os.environ.get("TTS_ENGINE", "gemini").strip().lower()
 
 
 def _load_list(path: Path) -> list[str]:
@@ -263,87 +263,183 @@ def _probe_duration(path: Path) -> float:
     return float(out)
 
 
-def generate_voiceover_and_timing(plan: dict, proj: Path) -> dict:
-    clips_dir = proj / "clips"
-    clips_dir.mkdir(parents=True, exist_ok=True)
-    pause_s = 0.14
-    pause_wav = clips_dir / "pause.wav"
+def _studio_master_voice(in_audio: Path, out_wav: Path) -> None:
+    """Applies commercial broadcast EQ (warm chest bass + crisp presence) + smooth compressor + loudnorm."""
+    af = (
+        "highpass=f=75,"
+        "equalizer=f=170:width_type=h:width=120:g=3.2,"
+        "equalizer=f=3200:width_type=h:width=1600:g=2.6,"
+        "acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,"
+        "loudnorm=I=-15:TP=-1.5:LRA=8"
+    )
     subprocess.check_call(
-        ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(pause_s), str(pause_wav)],
+        ["ffmpeg", "-y", "-i", str(in_audio), "-af", af, "-ar", "48000", "-ac", "2", str(out_wav)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
 
-    concat_list = []
-    scenes_timing = []
-    sent_bounds = []
-    sfx_events = []
-    cursor = 0.0
 
-    for i, sc in enumerate(plan["scenes"]):
-        mp3 = clips_dir / f"s{i}.mp3"
-        wav = clips_dir / f"s{i}.wav"
-        _tts_single_clip(sc["voiceover_hindi"], mp3)
+def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
+    """Generates the ENTIRE script in ONE continuous Gemini 3.8 Flash TTS call with speech_metadata.style
+    so the voice is 100% human, persuasive, expressive, and NEVER changes mid-video!"""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or TTS_ENGINE == "edge":
+        return False
+
+    voice_name = os.environ.get("GEMINI_TTS_VOICE", "Charon" if VOICE_GENDER == "male" else "Aoede")
+    style_dir = (
+        "Charismatic, deep, energetic Indian Hindi male commercial ad narrator, persuasive punchy pitch, natural confident Indian accent, viral Reel energy"
+        if VOICE_GENDER == "male"
+        else "Lively, warm, confident Indian Hindi female commercial ad narrator, expressive persuasive pitch, crisp natural Indian Hindi accent, high-energy Reel delivery"
+    )
+    full_transcript = " <short pause> ".join(spoken_lines)
+    models = [os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.8-flash-lite-tts"]
+
+    for model in models:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            payload = {
+                "contents": [{
+                    "role": "user",
+                    "parts": [{
+                        "text": full_transcript,
+                        "speech_metadata": {"style": style_dir},
+                    }],
+                }],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+                    },
+                },
+            }
+            resp = requests.post(url, json=payload, timeout=120)
+            if resp.status_code != 200:
+                print(f"[HumanTTS] {model} HTTP {resp.status_code}: {resp.text[:160]}")
+                continue
+            part = resp.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+            audio_bytes = base64.b64decode(part["data"])
+            mime = (part.get("mimeType") or "").lower()
+            tmp = out_raw.with_suffix(".wav" if "wav" in mime else ".pcm")
+            tmp.write_bytes(audio_bytes)
+            if "wav" in mime:
+                tmp.replace(out_raw)
+            else:
+                subprocess.check_call(
+                    ["ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(tmp), str(out_raw)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                tmp.unlink(missing_ok=True)
+            print(f"[HumanTTS] One-shot expressive voice generated via {model} ({voice_name}, {VOICE_GENDER})!")
+            return True
+        except Exception as e:
+            print(f"[HumanTTS] {model} error ({e}), trying next...")
+    return False
+
+
+def _detect_pauses(wav_path: Path) -> list[float]:
+    """Finds natural pause midpoints in the continuous human voiceover for crisp scene alignment."""
+    proc = subprocess.run(
+        ["ffmpeg", "-i", str(wav_path), "-af", "silencedetect=noise=-32dB:d=0.22", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", proc.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", proc.stderr)]
+    return [(s + e) / 2.0 for s, e in zip(starts, ends)]
+
+
+def generate_voiceover_and_timing(plan: dict, proj: Path) -> dict:
+    clips_dir = proj / "clips"
+    clips_dir.mkdir(parents=True, exist_ok=True)
+    spoken_lines = [_normalize_hindi_for_tts(sc["voiceover_hindi"]) for sc in plan["scenes"]]
+    raw_one_shot = clips_dir / "oneshot.wav"
+
+    if _one_shot_gemini_human_tts(spoken_lines, raw_one_shot):
+        # Add 0.85s outro breathing tail & apply Studio Broadcast Voice Mastering
+        padded = clips_dir / "oneshot_pad.wav"
         subprocess.check_call(
-            [
-                "ffmpeg", "-y", "-i", str(mp3),
-                "-af", "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-42dB",
-                "-ar", "48000", "-ac", "2", str(wav),
-            ],
+            ["ffmpeg", "-y", "-i", str(raw_one_shot), "-af", "apad=pad_dur=0.85", str(padded)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
-        dur = _probe_duration(wav)
-        start_s = cursor
-        end_s = cursor + dur
+        _studio_master_voice(padded, proj / "vo.wav")
+        speech_dur = _probe_duration(raw_one_shot)
+        total_dur = _probe_duration(proj / "vo.wav")
 
+        # Align the N scenes using detected natural pauses closest to proportional char boundaries
+        n = len(plan["scenes"])
+        char_weights = [max(10, len(line)) for line in spoken_lines]
+        tot_w = sum(char_weights)
+        pauses = _detect_pauses(raw_one_shot)
+        bounds = [0.0]
+        acc = 0
+        for i in range(n - 1):
+            acc += char_weights[i]
+            expected = speech_dur * (acc / tot_w)
+            best_p = min(pauses, key=lambda pt: abs(pt - expected)) if pauses else expected
+            if abs(best_p - expected) < 1.6 and best_p > bounds[-1] + 1.5:
+                bounds.append(round(best_p, 3))
+            else:
+                bounds.append(round(expected, 3))
+        bounds.append(round(total_dur, 3))
+
+        scenes_timing, sent_bounds, sfx_events = [], [], []
+        for i, sc in enumerate(plan["scenes"]):
+            start_s, end_s = bounds[i], bounds[i + 1]
+            dur = max(0.5, end_s - start_s)
+            raw_chunks = sc.get("subtitle_chunks") or [sc["voiceover_hindi"]]
+            cw = [max(4, len(c.replace("*", ""))) for c in raw_chunks]
+            ctot = sum(cw)
+            chunks_timed, c_cur = [], start_s
+            for ch_txt, w in zip(raw_chunks, cw):
+                ch_dur = dur * (w / ctot)
+                chunks_timed.append({"text": ch_txt, "start_s": round(c_cur, 3), "end_s": round(c_cur + ch_dur, 3)})
+                c_cur += ch_dur
+            scenes_timing.append({"index": i, "start_s": round(start_s, 3), "end_s": round(end_s, 3), "duration_s": round(dur, 3), "chunks": chunks_timed})
+            sent_bounds.append([round(start_s, 3), round(end_s, 3)])
+            if i > 0:
+                sfx_events.append({"t": round(max(0.0, start_s - 0.08), 3), "type": "whoosh", "gain": 0.06})
+            sfx_events.append({"t": round(start_s + 0.14, 3), "type": "pop" if i < n - 1 else "ding", "gain": 0.075})
+
+        timing = {"fps": 30, "duration_s": round(total_dur, 3), "n_frames": int(round(total_dur * 30)), "sent": sent_bounds, "scenes": scenes_timing}
+        (proj / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=2), encoding="utf-8")
+        (proj / "sfx.json").write_text(json.dumps({"events": sfx_events}, indent=2), encoding="utf-8")
+        return timing
+
+    # Fallback: edge-tts + Studio Broadcast Voice Mastering
+    pause_s = 0.14
+    pause_wav = clips_dir / "pause.wav"
+    subprocess.check_call(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(pause_s), str(pause_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    concat_list, scenes_timing, sent_bounds, sfx_events, cursor = [], [], [], [], 0.0
+    for i, sc in enumerate(plan["scenes"]):
+        mp3, wav = clips_dir / f"s{i}.mp3", clips_dir / f"s{i}.wav"
+        _tts_single_clip(sc["voiceover_hindi"], mp3)
+        subprocess.check_call(["ffmpeg", "-y", "-i", str(mp3), "-af", "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-42dB", "-ar", "48000", "-ac", "2", str(wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        dur = _probe_duration(wav)
+        start_s, end_s = cursor, cursor + dur
         raw_chunks = sc.get("subtitle_chunks") or [sc["voiceover_hindi"]]
-        weights = [max(4, len(c.replace("*", ""))) for c in raw_chunks]
-        total_w = sum(weights)
-        chunks_timed = []
-        c_cur = start_s
-        for ch_txt, w in zip(raw_chunks, weights):
-            ch_dur = dur * (w / total_w)
+        cw = [max(4, len(c.replace("*", ""))) for c in raw_chunks]
+        ctot, chunks_timed, c_cur = sum(cw), [], start_s
+        for ch_txt, w in zip(raw_chunks, cw):
+            ch_dur = dur * (w / ctot)
             chunks_timed.append({"text": ch_txt, "start_s": round(c_cur, 3), "end_s": round(c_cur + ch_dur, 3)})
             c_cur += ch_dur
-
-        scenes_timing.append({
-            "index": i,
-            "start_s": round(start_s, 3),
-            "end_s": round(end_s + pause_s, 3),
-            "duration_s": round(dur + pause_s, 3),
-            "chunks": chunks_timed,
-        })
+        scenes_timing.append({"index": i, "start_s": round(start_s, 3), "end_s": round(end_s + pause_s, 3), "duration_s": round(dur + pause_s, 3), "chunks": chunks_timed})
         sent_bounds.append([round(start_s, 3), round(end_s, 3)])
         if i > 0:
             sfx_events.append({"t": round(max(0.0, start_s - 0.08), 3), "type": "whoosh", "gain": 0.06})
         sfx_events.append({"t": round(start_s + 0.14, 3), "type": "pop" if i < len(plan["scenes"]) - 1 else "ding", "gain": 0.075})
-
-        concat_list.append(f"file '{wav.resolve()}'")
-        concat_list.append(f"file '{pause_wav.resolve()}'")
+        concat_list.extend([f"file '{wav.resolve()}'", f"file '{pause_wav.resolve()}'"])
         cursor = end_s + pause_s
-
     tail_wav = clips_dir / "tail.wav"
-    subprocess.check_call(
-        ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "0.9", str(tail_wav)],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+    subprocess.check_call(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "0.9", str(tail_wav)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     concat_list.append(f"file '{tail_wav.resolve()}'")
     total_dur = cursor + 0.9
     scenes_timing[-1]["end_s"] = round(total_dur, 3)
-
     list_file = clips_dir / "concat.txt"
     list_file.write_text("\n".join(concat_list) + "\n", encoding="utf-8")
-    subprocess.check_call(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), "-ar", "48000", "-ac", "2", str(proj / "vo.wav")],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
-
-    timing = {
-        "fps": 30,
-        "duration_s": round(total_dur, 3),
-        "n_frames": int(round(total_dur * 30)),
-        "sent": sent_bounds,
-        "scenes": scenes_timing,
-    }
+    raw_join = clips_dir / "raw_join.wav"
+    subprocess.check_call(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), "-ar", "48000", "-ac", "2", str(raw_join)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    _studio_master_voice(raw_join, proj / "vo.wav")
+    timing = {"fps": 30, "duration_s": round(total_dur, 3), "n_frames": int(round(total_dur * 30)), "sent": sent_bounds, "scenes": scenes_timing}
     (proj / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=2), encoding="utf-8")
     (proj / "sfx.json").write_text(json.dumps({"events": sfx_events}, indent=2), encoding="utf-8")
     return timing
