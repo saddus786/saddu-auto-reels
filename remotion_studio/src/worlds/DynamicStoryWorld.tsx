@@ -129,7 +129,7 @@ export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t
         <div style={headStyle}>{sc.headline}</div>
         <div style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
-            <span style={{ fontSize: 30, fontWeight: 900, color: theme.acc1 }}>📊 Saddu Smart CRM Pipeline</span>
+            <span style={{ fontSize: 30, fontWeight: 900, color: theme.acc1 }}>📊 {props.brandName} {props.service} Engine</span>
             <span style={{ background: '#10b981', color: '#fff', padding: '8px 20px', borderRadius: 999, fontSize: 22, fontWeight: 900 }}>LIVE SYNC ●</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
@@ -214,7 +214,7 @@ export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 26 }}>
             <div style={{ background: `linear-gradient(135deg, ${theme.acc1}, ${theme.acc2})`, color: '#fff', padding: '24px 48px', borderRadius: 32, textAlign: 'center', boxShadow: '0 22px 50px rgba(37,99,235,0.35)', transform: `scale(${0.95 + Math.sin(t * 4) * 0.04})` }}>
               <div style={{ fontSize: 22, fontWeight: 800, opacity: 0.9 }}>ALL-IN-ONE PLATFORM</div>
-              <div style={{ fontSize: 42, fontWeight: 900, marginTop: 4 }}>{props.brandName} Smart CRM</div>
+              <div style={{ fontSize: 40, fontWeight: 900, marginTop: 4 }}>{props.brandName} {props.service}</div>
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 18 }}>
@@ -363,6 +363,53 @@ export const DynamicStoryWorld: React.FC<DynamicProps> = ({ props, sc, idx, p, t
           <div style={{ background: '#10b981', color: '#fff', borderRadius: 26, padding: '26px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transform: `scale(${0.9 + 0.1 * slam})` }}>
             <span style={{ fontSize: 30, fontWeight: 900 }}>⚡ {props.brandName} 24/7 AI System</span>
             <span style={{ fontSize: 32, fontWeight: 900 }}>SAVE 70%+ ✓</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // MODULE 12: Custom Android & iOS Mobile App Storefront + Direct Order & Push Notification
+  if (mod === 'mobile_app_storefront') {
+    const pushPop = spring({ frame: Math.max(0, sceneFrame - 14), fps, config: { damping: 11, stiffness: 220 } });
+    const orderPop = spring({ frame: Math.max(0, sceneFrame - 24), fps, config: { damping: 12, stiffness: 210 } });
+    return (
+      <div style={{ width: 960, transform: entryTransform }}>
+        <div style={headStyle}>{sc.headline}</div>
+        <div style={{ ...cardStyle, borderColor: theme.acc1 }}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+            {/* Animated Smartphone App Frame */}
+            <div style={{ width: 340, background: '#0f172a', borderRadius: 42, padding: 14, boxShadow: '0 24px 50px rgba(15,23,42,0.28)', flexShrink: 0 }}>
+              <div style={{ background: '#ffffff', borderRadius: 30, padding: '22px 18px', color: '#0f172a' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                  <span style={{ fontSize: 18, fontWeight: 900, color: theme.acc1 }}>📱 YOUR BRAND APP</span>
+                  <span style={{ background: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: 999, fontSize: 14, fontWeight: 900 }}>iOS &amp; Android</span>
+                </div>
+                <div style={{ background: `linear-gradient(135deg, ${theme.acc1}, ${theme.acc2})`, color: '#fff', borderRadius: 18, padding: 16, marginBottom: 12, transform: `scale(${pushPop})` }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, opacity: 0.9 }}>🔔 PUSH NOTIFICATION</div>
+                  <div style={{ fontSize: 19, fontWeight: 900, marginTop: 4 }}>20% Repeat Buyer Offer!</div>
+                </div>
+                <div style={{ background: '#f8fafc', border: '2px solid #e2e8f0', borderRadius: 16, padding: 14, marginBottom: 12 }}>
+                  <div style={{ fontSize: 16, fontWeight: 900 }}>Direct In-App Checkout</div>
+                  <div style={{ fontSize: 14, color: '#10b981', fontWeight: 800, marginTop: 2 }}>0% Marketplace Commission ✓</div>
+                </div>
+                <div style={{ background: '#16a34a', color: '#fff', borderRadius: 14, padding: '12px 10px', textAlign: 'center', fontSize: 18, fontWeight: 900, transform: `scale(${orderPop})` }}>
+                  Order Placed Direct ✓
+                </div>
+              </div>
+            </div>
+            {/* Right-side App Growth Features */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {items.slice(0, 3).map((it, k) => {
+                const rs = spring({ frame: Math.max(0, sceneFrame - k * 7), fps, config: { damping: 12, stiffness: 200 } });
+                return (
+                  <div key={k} style={{ background: theme.subCardBg, border: `2.5px solid ${theme.border}`, borderRadius: 22, padding: '20px 22px', transform: `translateX(${(1 - rs) * 40}px)`, opacity: rs }}>
+                    <div style={{ fontSize: 26, fontWeight: 900, color: theme.text }}>🚀 {it}</div>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: '#10b981', marginTop: 4 }}>● 100% Customer Data &amp; Margin Yours</div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

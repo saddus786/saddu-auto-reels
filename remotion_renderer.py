@@ -18,6 +18,7 @@ VALID_MODULES = {
     "google_search_flip",
     "ai_voice_call",
     "cost_slash_invoice",
+    "mobile_app_storefront",
     "equation_cards",
     "process_flow_nodes",
     "revenue_surge_scanner",
@@ -50,6 +51,7 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
 
     rules = [
         ("missed_leads_inbox", ("मिस", "भूल", "miss", "leak", "lost", "delay", "slow", "परेशान", "नुकसान", "problem")),
+        ("mobile_app_storefront", ("android", "ios", "mobile app", "ऐप", "app ", "एप्लिकेशन", "direct order", "commission", "कमीशन", "brand value", "repeat")),
         ("crm_kanban_pipeline", ("पाइपलाइन", "pipeline", "ट्रैकिंग", "tracking", "kanban", "crm", "सी आर एम")),
         ("whatsapp_live_chat", ("whatsapp", "व्हाट्सऐप", "फॉलोअप", "follow-up", "followup", "chat", "मैसेज", "reply")),
         ("call_reminder_board", ("रिमाइंडर", "reminder", "टास्क", "task", "टीम", "team", "मैनेज", "schedule")),
@@ -71,7 +73,7 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
     fallback_order = [
         "missed_leads_inbox", "cost_slash_invoice", "crm_kanban_pipeline",
         "whatsapp_live_chat", "unified_hub_orbit", "call_reminder_board",
-        "equation_cards", "process_flow_nodes", "before_after_battle", "ai_voice_call", "google_search_flip",
+        "mobile_app_storefront", "equation_cards", "process_flow_nodes", "before_after_battle", "ai_voice_call", "google_search_flip",
         "revenue_surge_scanner",
     ]
     for mod in fallback_order:

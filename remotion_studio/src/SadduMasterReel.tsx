@@ -275,7 +275,7 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
       <div style={{ position: 'absolute', top: 0, left: 0, height: 10, width: `${progressPct}%`, background: `linear-gradient(90deg, ${world.acc1}, #ff4d2e, ${world.acc2})`, zIndex: 95 }} />
 
       {/* Top HUD: Founder Avatar (Left) + Animated Ringing Call Pill (Right) */}
-      <div style={{ position: 'absolute', top: 84, left: 44, right: 44, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 70 }}>
+      <div style={{ position: 'absolute', top: 112, left: 44, right: 44, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 70 }}>
         <div style={{ background: world.isDark ? 'rgba(15,23,42,0.92)' : '#ffffff', color: world.isDark ? '#ffffff' : '#0f172a', border: `2px solid ${world.isDark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)'}`, padding: '10px 26px 10px 10px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 14px 36px rgba(0,0,0,0.25)' }}>
           <Img src={staticFile('founder_avatar.jpg')} style={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', border: `3px solid ${world.acc2}` }} />
           <div style={{ lineHeight: 1.15 }}>
@@ -295,7 +295,7 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
       </div>
 
       {/* Main Stage (with smooth Tech-Sakha exit fade + 20px rise) */}
-      <div style={{ position: 'absolute', top: 200, left: 44, right: 44, bottom: 325, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, zIndex: 20, opacity: exitAlpha, transform: `translateY(${exitRise}px)` }}>
+      <div style={{ position: 'absolute', top: 215, left: 44, right: 44, bottom: 295, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, zIndex: 20, opacity: exitAlpha, transform: `translateY(${exitRise}px)` }}>
         {!isOutro && sc.icons && sc.icons.length > 0 && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 18 }}>
             {sc.icons.map((ic, k) => {
@@ -319,7 +319,7 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
 
       {/* Outlined Kinetic Subtitles */}
       {activeSub && (
-        <div style={{ position: 'absolute', bottom: 135, left: 40, right: 40, textAlign: 'center', zIndex: 85 }}>
+        <div style={{ position: 'absolute', bottom: 185, left: 40, right: 40, textAlign: 'center', zIndex: 85 }}>
           <div style={{ display: 'inline-block', maxWidth: 970, fontSize: 54, fontWeight: 900, lineHeight: 1.32, color: '#ffffff', WebkitTextStroke: '3px #000000', paintOrder: 'stroke fill', textShadow: '0 6px 0 #000000, 0 12px 28px rgba(0,0,0,0.52)', transform: `scale(${0.86 + 0.14 * subSpring})` }}>
             {renderHighlightedText(activeSub)}
           </div>
