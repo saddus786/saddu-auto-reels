@@ -1,6 +1,7 @@
-"""Remotion Studio Bridge v14: Maps EVERY spoken scene to a unique, script-matched visual module
-(CRM Kanban, WhatsApp Chat, Missed Leads Alert, Unified Hub, Call Reminders, Before/After, Google Flip,
-AI Voice Waveform, Revenue Scanner, Cost Slash) + rotates across 8 distinct light/dark themes."""
+"""Remotion Studio Bridge (FINAL — Fast-Cut 3.5s-4.5s Storyboard Engine):
+- Automatically sub-cuts any long scene (> 4.8s) into 2 snappy visual beats (~3.5-4.5s each)
+  so NO UI card ever stays static on screen for 8-10 seconds!
+- Maps EVERY beat to a unique, script-matched interactive visual module + rotates 6 bright light themes."""
 import json
 import shutil
 import subprocess
@@ -23,8 +24,8 @@ VALID_MODULES = {
 }
 
 
-def pick_scene_module(idx: int, total: int, sc: dict, used: set[str]) -> str:
-    """Matches each scene's EXACT Hindi+English script to the best non-repeating animated visual module."""
+def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: str = "") -> str:
+    """Matches each visual beat to the best non-repeating animated module."""
     if idx == total - 1:
         return "brand_outro_card"
 
@@ -34,17 +35,14 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str]) -> str:
         " ".join(sc.get("ui_items", [])),
     ]).lower()
 
-    # If user explicitly asked viewers to comment a keyword in Scene 5
-    if idx == total - 2 and any(k in text for k in ("comment", "कमेंट", "dm", "डी एम", "टाइप करें")):
+    if idx >= total - 2 and any(k in text for k in ("comment", "कमेंट", "dm", "डी एम", "टाइप करें")):
         return "comment_dm_funnel"
 
-    # Prefer AI-chosen module if valid and not already used in this Reel
     ai_mod = (sc.get("visual_module") or "").strip()
-    if ai_mod in VALID_MODULES and ai_mod not in used and ai_mod not in ("brand_outro_card", "comment_dm_funnel"):
+    if ai_mod in VALID_MODULES and ai_mod not in used and ai_mod != last_mod and ai_mod not in ("brand_outro_card", "comment_dm_funnel"):
         used.add(ai_mod)
         return ai_mod
 
-    # Smart Hindi + English script-to-visual rules (ordered by specificity)
     rules = [
         ("missed_leads_inbox", ("मिस", "भूल", "miss", "leak", "lost", "delay", "slow", "परेशान", "नुकसान", "problem")),
         ("crm_kanban_pipeline", ("पाइपलाइन", "pipeline", "ट्रैकिंग", "tracking", "kanban", "crm", "सी आर एम")),
@@ -58,21 +56,100 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str]) -> str:
         ("revenue_surge_scanner", ("growth", "ग्रोथ", "accelerate", "3x", "roi", "sales", "सेल्स", "revenue", "बढ़ा")),
     ]
     for mod, keys in rules:
-        if mod not in used and any(k in text for k in keys):
+        if mod not in used and mod != last_mod and any(k in text for k in keys):
             used.add(mod)
             return mod
 
-    # Fallback rotation ensuring zero duplicates inside the same Reel
     fallback_order = [
-        "missed_leads_inbox", "unified_hub_orbit", "crm_kanban_pipeline",
-        "whatsapp_live_chat", "call_reminder_board", "before_after_battle",
-        "revenue_surge_scanner", "ai_voice_call",
+        "missed_leads_inbox", "cost_slash_invoice", "crm_kanban_pipeline",
+        "whatsapp_live_chat", "unified_hub_orbit", "call_reminder_board",
+        "before_after_battle", "ai_voice_call", "google_search_flip",
+        "revenue_surge_scanner",
     ]
     for mod in fallback_order:
-        if mod not in used:
+        if mod not in used and mod != last_mod:
             used.add(mod)
             return mod
+    # If >10 beats, allow fresh reuse as long as it's never identical to the previous beat
+    for mod in fallback_order:
+        if mod != last_mod:
+            return mod
     return "revenue_surge_scanner"
+
+
+def _expand_into_fast_visual_beats(plan: dict, timing: dict, max_beat_s: float = 4.8) -> list[dict]:
+    """Splits any scene longer than max_beat_s (4.8s) into 2 snappy visual beats at chunk boundaries
+    so the UI transitions to a brand-new animated graphic every ~3.5-4.5 seconds!"""
+    raw_beats = []
+    scenes = plan["scenes"]
+    last_idx = len(scenes) - 1
+    for idx, sc in enumerate(scenes):
+        st = timing["scenes"][idx]
+        s0, s1 = round(st["start_s"], 3), round(st["end_s"], 3)
+        dur = s1 - s0
+        chunks = st.get("chunks") or []
+        vo_text = " ".join([sc.get("voiceover_hindi", ""), sc.get("headline", ""), " ".join(sc.get("ui_items", []))])
+        icons = detect_scene_icons(vo_text, max_icons=3)
+
+        # Keep final brand outro card intact (unless > 8.5s); split all middle long scenes cleanly!
+        if (idx < last_idx and dur > max_beat_s and len(chunks) >= 2) or (idx == last_idx and dur > 8.5 and len(chunks) >= 2):
+            mid = len(chunks) // 2
+            c_left = chunks[:mid]
+            c_right = chunks[mid:]
+            split_t = round(c_right[0]["start_s"], 3)
+            if split_t - s0 >= 2.0 and s1 - split_t >= 2.0:
+                raw_beats.append({
+                    "headline": sc.get("headline", plan["topic"]),
+                    "ui_items": sc.get("ui_items", ["24/7 AI Automation", "Zero Missed Leads", "3x Growth"]),
+                    "voiceover_hindi": " ".join(c["text"] for c in c_left),
+                    "visual_module": sc.get("visual_module", ""),
+                    "icons": icons,
+                    "start_s": s0,
+                    "end_s": split_t,
+                    "chunks": c_left,
+                })
+                raw_beats.append({
+                    "headline": sc.get("headline", plan["topic"]),
+                    "ui_items": sc.get("ui_items", ["24/7 AI Automation", "Zero Missed Leads", "3x Growth"]),
+                    "voiceover_hindi": " ".join(c["text"] for c in c_right),
+                    "visual_module": "",  # Force a BRAND-NEW visual module for beat 2!
+                    "icons": icons,
+                    "start_s": split_t,
+                    "end_s": s1,
+                    "chunks": c_right,
+                })
+                continue
+
+        raw_beats.append({
+            "headline": sc.get("headline", plan["topic"]),
+            "ui_items": sc.get("ui_items", ["24/7 AI Automation", "Zero Missed Leads", "3x Growth"]),
+            "voiceover_hindi": sc.get("voiceover_hindi", ""),
+            "visual_module": sc.get("visual_module", ""),
+            "icons": icons,
+            "start_s": s0,
+            "end_s": s1,
+            "chunks": chunks,
+        })
+
+    # Assign unique non-repeating visual modules across ALL expanded beats
+    used_mods: set[str] = set()
+    total = len(raw_beats)
+    final_beats = []
+    last_mod = ""
+    for b_idx, b in enumerate(raw_beats):
+        mod = pick_scene_module(b_idx, total, b, used_mods, last_mod=last_mod)
+        last_mod = mod
+        final_beats.append({
+            "index": b_idx,
+            "headline": b["headline"],
+            "ui_items": b["ui_items"],
+            "visual_module": mod,
+            "icons": b["icons"],
+            "start_s": b["start_s"],
+            "end_s": b["end_s"],
+            "chunks": b["chunks"],
+        })
+    return final_beats
 
 
 def render_with_remotion(
@@ -92,23 +169,7 @@ def render_with_remotion(
     pub_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(mix_wav, pub_dir / "mix.wav")
 
-    used_mods: set[str] = set()
-    total = len(plan["scenes"])
-    scenes_payload = []
-    for idx, sc in enumerate(plan["scenes"]):
-        st = timing["scenes"][idx]
-        vo_text = " ".join([sc.get("voiceover_hindi", ""), sc.get("headline", ""), " ".join(sc.get("ui_items", []))])
-        chosen_mod = pick_scene_module(idx, total, sc, used_mods)
-        scenes_payload.append({
-            "index": idx,
-            "headline": sc.get("headline", plan["topic"]),
-            "ui_items": sc.get("ui_items", ["24/7 AI Automation", "Zero Missed Leads", "3x Growth"]),
-            "visual_module": chosen_mod,
-            "icons": detect_scene_icons(vo_text, max_icons=3),
-            "start_s": round(st["start_s"], 3),
-            "end_s": round(st["end_s"], 3),
-            "chunks": st["chunks"],
-        })
+    scenes_payload = _expand_into_fast_visual_beats(plan, timing, max_beat_s=4.8)
 
     vd = plan.get("visual_direction", {})
     props = {
@@ -127,8 +188,8 @@ def render_with_remotion(
     }
     props_file = out_mp4.parent / "remotion_props.json"
     props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    mod_summary = " -> ".join(s["visual_module"] for s in scenes_payload)
-    print(f"[Remotion] Theme={theme_id} | Modules: {mod_summary}")
+    mod_summary = " -> ".join(f"{s['visual_module']}({s['end_s']-s['start_s']:.1f}s)" for s in scenes_payload)
+    print(f"[Remotion] Theme={theme_id} | {len(scenes_payload)} Fast Cuts: {mod_summary}")
 
     cmd = [
         "npx", "remotion", "render",
