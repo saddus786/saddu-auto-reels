@@ -1,1 +1,303 @@
-[]
+[
+  {
+    "day": 1,
+    "topic": "2027 B2B Factory Growth Plan",
+    "service_category": "Custom CRM",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "2027 aane wala hai aur 70% Indian factory owners abhi bhi WhatsApp aur registers par bulk inquiries kho rahe hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "CRM",
+    "status": "completed",
+    "completed_at": "2026-12-01 07:07"
+  },
+  {
+    "day": 2,
+    "topic": "24/7 International Buyer Response",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "US client ka raat 2 baje call aaya aur hamare AI Voice Assistant ne 3 minute me catalog bhej kar export order finalize kiya!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "VOICE",
+    "status": "pending"
+  },
+  {
+    "day": 3,
+    "topic": "Wedding Season Booking Automation",
+    "service_category": "IG Automation",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Peak wedding season me Instagram DM par quote maangne wale 80% high-ticket clients ko late reply ki wajah se lose kar rahe ho?",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "AUTO",
+    "status": "pending"
+  },
+  {
+    "day": 4,
+    "topic": "Year-End Clearance Bulk Messaging",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Pehle December year-end clearance me 500 dealers ko manually message bhejte the, ab 1-click me 10,000 automated quotes jaate hain!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "BULK",
+    "status": "pending"
+  },
+  {
+    "day": 5,
+    "topic": "Wholesaler Dealer Network App",
+    "service_category": "Mobile App",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Wholesalers 2027 me ye 3 galtiyan kar rahe hain jisse unka dealer network competitors ke online app par shift ho raha hai!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "APP",
+    "status": "pending"
+  },
+  {
+    "day": 6,
+    "topic": "Clinic New Year Appointment Bot",
+    "service_category": "AI Chatbot",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "Front desk staff ko ₹25,000/month de kar bhi 50% Sunday patient bookings miss kar rahe ho?",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "CHAT",
+    "status": "pending"
+  },
+  {
+    "day": 7,
+    "topic": "Factory AI Search Optimization",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Sirf Google par website banana kaafi nahi, agar ChatGPT aur Perplexity 2027 me aapki factory ko B2B search par recommend nahi kar rahe!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "SEO",
+    "status": "pending"
+  },
+  {
+    "day": 8,
+    "topic": "Export B2B Website Conversion",
+    "service_category": "Website Dev",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Apni export website ko kisi foreign buyer ke vantage point se check kiya hai? Global standard match nahi ho raha!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "WEBSITE",
+    "status": "pending"
+  },
+  {
+    "day": 9,
+    "topic": "January Batch Student Leads",
+    "service_category": "Custom CRM",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "New Year January batch ke 60% student admissions sirf 10-minute delayed follow-up ki wajah se loose hote hain!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "AUDIT",
+    "status": "pending"
+  },
+  {
+    "day": 10,
+    "topic": "Instant Dealer WhatsApp Catalog",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Live Demo: Dekhiye kaise 2-second me WhatsApp par dealer catalog PDF download aur pricing calculate ho sakti hai!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "DEMO",
+    "status": "pending"
+  },
+  {
+    "day": 11,
+    "topic": "IndiaMART Lead Leakage Solution",
+    "service_category": "Custom CRM",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "IndiaMART aur TradeIndia par ₹1 Lakh saalaan lagate ho par sales team bina CRM ke 50% leads leak hone deti hai!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "LEADS",
+    "status": "pending"
+  },
+  {
+    "day": 12,
+    "topic": "New Year Sale IG DMs",
+    "service_category": "IG Automation",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "New Year clearance sale me ye 3 Instagram DM mistakes aapki conversion rate ko 40% tak gira rahi hain!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "SALE",
+    "status": "pending"
+  },
+  {
+    "day": 13,
+    "topic": "Digital Catalog vs PDF Attachment",
+    "service_category": "Website Dev",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "B2B Manufacturers sochte hain heavy PDF catalog WhatsApp par bhejna kaafi hai, par modern buyers interactive catalog website chahte hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "CATALOG",
+    "status": "pending"
+  },
+  {
+    "day": 14,
+    "topic": "Global Timezone Auto-Reply System",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Pehle international timezone differences ki wajah se orders chhut te the, ab 24/7 automated WhatsApp AI active hai!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "GLOBAL",
+    "status": "pending"
+  },
+  {
+    "day": 15,
+    "topic": "Local Service Google Domination",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Apni local business ko Google Maps aur Search par 'Best Service Provider' keyword par search karke dekha hai?",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "RANK",
+    "status": "pending"
+  },
+  {
+    "day": 16,
+    "topic": "Distributor Order Placement App",
+    "service_category": "Mobile App",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Distributors ke festival order rush ko manage karne ke liye custom B2B app - dekhhiye live order placement system!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "APP",
+    "status": "pending"
+  },
+  {
+    "day": 17,
+    "topic": "Wholesale Quotation Speed Hack",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "Wholesale buyers real-time price quotation chahte hain; 1 ghante ki deri se 65% regular buyers competitor ke paas chale jaate hain!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "FAST",
+    "status": "pending"
+  },
+  {
+    "day": 18,
+    "topic": "Enterprise Qualification AI Bot",
+    "service_category": "AI Chatbot",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Manual Excel sheet lead verification vs AI Chatbot: Instant client qualification aur direct calendar appointment booking!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "BOOK",
+    "status": "pending"
+  },
+  {
+    "day": 19,
+    "topic": "Factory Automation Costly Mistakes",
+    "service_category": "Custom CRM",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Factory owners 2027 digital transformation me ye 3 mistakes karte hain jisse unka CRM ROI zero ho jata hai!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "FACTORY",
+    "status": "pending"
+  },
+  {
+    "day": 20,
+    "topic": "Overseas Sales Calling Cost",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "Overseas sales calling team setup ka ₹1.5 Lakh/month cost bachayein multi-lingual 24/7 AI Voice Agent se!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "AGENT",
+    "status": "pending"
+  },
+  {
+    "day": 21,
+    "topic": "B2B Buyer Sourcing Shift",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Sirf trade shows aur field sales par depend rehna purana tareeka hai; 80% B2B buyers ab naye vendors Google par khojte hain!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "GROW",
+    "status": "pending"
+  },
+  {
+    "day": 22,
+    "topic": "Industrial Machine Specs Bot",
+    "service_category": "AI Chatbot",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Live Demo: Industrial Machinery bot 5 seconds me machine specifications, brochure aur quotation auto-send karta hai!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "SPEC",
+    "status": "pending"
+  },
+  {
+    "day": 23,
+    "topic": "Clinic Patient Retention WhatsApp",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Kya aapka clinic abhi bhi regular patient follow-ups aur appointment reminders calling staff se karwa raha hai?",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "CLINIC",
+    "status": "pending"
+  },
+  {
+    "day": 24,
+    "topic": "High-Speed B2B Export Store",
+    "service_category": "Website Dev",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "85% International trade buyers slow-loading B2B catalog websites ko 3 seconds ke andar close kar dete hain!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "SPEED",
+    "status": "pending"
+  },
+  {
+    "day": 25,
+    "topic": "Republic Day Bulk Sourcing SCM",
+    "service_category": "Custom CRM",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Loose Excel sheets me lost RFQs vs Custom Factory CRM jahan har dealer lead ka live pipeline status track hota hai!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "FLOW",
+    "status": "pending"
+  },
+  {
+    "day": 26,
+    "topic": "Ad Spend Leakage in Instagram DMs",
+    "service_category": "IG Automation",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "Social media ad par paani ki tarah paise baha rahe ho par DMs me delayed replies ki wajah se ad budget waste ho raha hai!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "ADS",
+    "status": "pending"
+  },
+  {
+    "day": 27,
+    "topic": "Automated Payment Reminders Call",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Dekhiye hamara AI Voice Assistant kaise payments follow-up aur order confirmation calls bina staff ke automated karta hai!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "CALL",
+    "status": "pending"
+  },
+  {
+    "day": 28,
+    "topic": "Packaging Industry SEO Strategy",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "B2B Manufacturers SEO me ye 3 galtiyan karte hain jisse Google ranking me unke direct competitors hamesha aage rehte hain!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "RANKING",
+    "status": "pending"
+  },
+  {
+    "day": 29,
+    "topic": "Trade Fair Expo Lead Automation",
+    "service_category": "Custom CRM",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Foreign aur domestic trade expos se laaye business cards ko months tak follow-up kyu nahi kar pate?",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "TRADE",
+    "status": "pending"
+  },
+  {
+    "day": 30,
+    "topic": "Dealer Retention Mobile App",
+    "service_category": "Mobile App",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Custom Mobile App sirf Amazon jaise B2C giants ko nahi, har B2B Manufacturer ko long-term dealer retention ke liye chahiye!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "RETAIN",
+    "status": "pending"
+  }
+]
