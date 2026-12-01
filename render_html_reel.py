@@ -70,12 +70,13 @@ def verify_html_reel(html_path: Path, timing: dict) -> tuple[bool, str]:
 
 
 def render_html_to_mp4(html_path: Path, mix_wav: Path, out_mp4: Path, n_frames: int, fps: int = 30) -> None:
+    dur_s = n_frames / float(fps); fps = 24; n_frames = max(24, int(round(dur_s * fps)))
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg_cmd = [
         "ffmpeg", "-y",
         "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",
         "-i", str(mix_wav),
-        "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-movflags", "+faststart", "-shortest",
         str(out_mp4),
@@ -90,7 +91,7 @@ def render_html_to_mp4(html_path: Path, mix_wav: Path, out_mp4: Path, n_frames: 
         for f in range(n_frames):
             t = f / float(fps)
             page.evaluate("t => window.renderFrame(t)", t)
-            jpg = page.screenshot(type="jpeg", quality=92)
+            jpg = page.screenshot(type="jpeg", quality=80)
             proc.stdin.write(jpg)
             if f % 150 == 0 or f == n_frames - 1:
                 print(f"[Render] Frame {f + 1}/{n_frames} ({(f + 1) * 100 // n_frames}%)", flush=True)

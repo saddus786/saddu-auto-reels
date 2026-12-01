@@ -152,4 +152,5 @@ jobs:
           git add used_topics.json used_themes.json performance_log.json content_calendar_30d.json
           [ -f ig_audit_report.json ] && git add ig_audit_report.json || true
           git diff --staged --quiet || git commit -m "chore: update published topics, themes & IG audit"
+          git pull --rebase --autostash origin main || true
           git push
