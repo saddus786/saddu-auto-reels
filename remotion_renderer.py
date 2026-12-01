@@ -35,7 +35,8 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
         " ".join(sc.get("ui_items", [])),
     ]).lower()
 
-    if idx >= total - 2 and any(k in text for k in ("comment", "कमेंट", "dm", "डी एम", "टाइप करें")):
+    if any(k in text for k in ("comment", "कमेंट", "टाइप करें")) and "comment_dm_funnel" not in used:
+        used.add("comment_dm_funnel")
         return "comment_dm_funnel"
 
     ai_mod = (sc.get("visual_module") or "").strip()
@@ -92,7 +93,8 @@ def _expand_into_fast_visual_beats(plan: dict, timing: dict, max_beat_s: float =
         icons = detect_scene_icons(vo_text, max_icons=3)
 
         # Keep final brand outro card intact (unless > 8.5s); split all middle long scenes cleanly!
-        if (idx < last_idx and dur > max_beat_s and len(chunks) >= 2) or (idx == last_idx and dur > 8.5 and len(chunks) >= 2):
+        is_comment_scene = any(k in vo_text.lower() for k in ("comment", "कमेंट", "टाइप करें"))
+        if idx < last_idx and not is_comment_scene and dur > max_beat_s and len(chunks) >= 2:
             mid = len(chunks) // 2
             c_left = chunks[:mid]
             c_right = chunks[mid:]

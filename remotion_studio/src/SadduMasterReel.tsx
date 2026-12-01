@@ -212,9 +212,11 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
   const isOutro = idx === scenes.length - 1;
 
   const renderWorldBody = () => {
+    // For fast-cut middle beats (idx >= 3 and before Comment/Outro), always use script-matched DynamicStoryWorld so NO card ever repeats!
     const useDynamicMid = idx >= 3 && idx < scenes.length - 2;
     if (props.styleMode === 'dynamic_storyboard' || !WORLD_BG[props.styleMode] || useDynamicMid) {
-      return <DynamicStoryWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} theme={dynTheme} />;
+      const effTheme = world.isDark ? { ...dynTheme, text: '#ffffff' } : dynTheme;
+      return <DynamicStoryWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} theme={effTheme} />;
     }
     if (props.styleMode === 'pastel_viral_mesh') {
       return <PastelViralWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} />;

@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from datetime import datetime
 import requests
+from trend_hunter import get_current_seasonal_context
 
 HOOK_FORMULAS = [
     "Shock Stat / Revenue Leak (e.g. '70% leads slow reply se competitor le jata hai')",
@@ -42,6 +43,9 @@ Create a high-converting **30-Reel Strategic Content Calendar** designed to maxi
 - **#2 HIGH PRIORITY (~20% of Reels — 6 Reels):** **Exporters** (out-of-country B2B trade — international timezone 24/7 WhatsApp & AI Voice response, global export SEO, overseas buyer CRM follow-up automation).
 - **#3 PRIORITY (~20% of Reels — 6 Reels):** **Traders, Wholesalers & Suppliers** (bulk B2B orders, IndiaMART/TradeIndia lead leakage prevention, fast quotation & WhatsApp follow-up CRM).
 - **#4 BROAD COVERAGE (~25% of Reels — 7-8 Reels):** **Service Providers & All Small-to-Large Businesses** (clinics, real estate, salons, coaching, D2C, agencies, local & enterprise businesses).
+
+ACTIVE SEASON, MONTH & UPCOMING INDIAN FESTIVALS (MUST weave into at least 40% of topics & hooks!):
+{get_current_seasonal_context()}
 
 {audit_notes}
 
