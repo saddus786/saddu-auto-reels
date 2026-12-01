@@ -578,14 +578,24 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     chosen_theme_id = random.choice(fresh_themes)
     _append_list(THEMES_FILE, chosen_theme_id)
 
-    if RENDER_STYLE == "ai_from_scratch":
-        chosen_engine = "ai_from_scratch"
-    elif RENDER_STYLE in ("auto_dynamic", "dynamic_storyboard"):
-        chosen_engine = "dynamic_storyboard"
+    ALL_ANIMATED_WORLDS = [
+        "dynamic_storyboard",
+        "pastel_viral_mesh",
+        "blueprint_whatsapp",
+        "google_search_radar",
+        "isometric_invoice",
+        "infinite_canvas",
+    ]
+    if RENDER_STYLE == "auto_dynamic":
+        fresh_worlds = [w for w in ALL_ANIMATED_WORLDS if w not in used_themes[-4:]] or ALL_ANIMATED_WORLDS
+        chosen_engine = random.choice(fresh_worlds)
+        _append_list(THEMES_FILE, chosen_engine)
+    elif RENDER_STYLE in ALL_ANIMATED_WORLDS or RENDER_STYLE == "ai_from_scratch":
+        chosen_engine = RENDER_STYLE
     elif RENDER_STYLE in ENGINES:
         chosen_engine = RENDER_STYLE
     else:
-        chosen_engine = "ai_from_scratch"
+        chosen_engine = "dynamic_storyboard"
 
     out_dir = proj / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
