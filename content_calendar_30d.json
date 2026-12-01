@@ -1,1 +1,303 @@
-[]
+[
+  {
+    "day": 1,
+    "topic": "Manufacturer Catalog Website Secret Strategy",
+    "service_category": "Website Dev",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Sirf PDF catalog bhejoge toh factory band ho jayegi, B2B buyers web catalog chahte hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "WEBSITE",
+    "status": "completed",
+    "completed_at": "2026-12-01 06:20"
+  },
+  {
+    "day": 2,
+    "topic": "Exporter Timezone Lead Leak Fix",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "US and European buyers nocturnal hain, raat ke 2 baje 70% export leads slow reply ki wajah se lose ho rahi hain!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "EXPORT",
+    "status": "pending"
+  },
+  {
+    "day": 3,
+    "topic": "Trader IndiaMART Lead Leak Solution",
+    "service_category": "Custom CRM",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Pehle Excel sheets ka chaos tha, ab IndiaMART aur TradeIndia ki har lead instant CRM me direct assign hoti hai!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "CRM",
+    "status": "pending"
+  },
+  {
+    "day": 4,
+    "topic": "Instant Instagram DM Lead Booking",
+    "service_category": "IG Automation",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Dekho kaise 2 second me Instagram DM se client live appointment book karta hai automated flow se!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "AUTO",
+    "status": "pending"
+  },
+  {
+    "day": 5,
+    "topic": "Factory Owner Google AI Search Ranking",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Apne product ka naam Google aur ChatGPT par search karke dekha? Competitor top par hai!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "SEO",
+    "status": "pending"
+  },
+  {
+    "day": 6,
+    "topic": "Exporter Overseas Call Center Cost",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "₹65,000 mahine ki manual desk team ya 24/7 multilingual AI Voice Assistant jo foreign buyers handle kare?",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "VOICE",
+    "status": "pending"
+  },
+  {
+    "day": 7,
+    "topic": "Wholesaler Fast Quotation Leakage",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Ye 3 galtiyan aapki wholesale quotations delayed karke sales kill kar rahi hain!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "QUOTE",
+    "status": "pending"
+  },
+  {
+    "day": 8,
+    "topic": "Clinic & Salon AI Chatbot",
+    "service_category": "AI Chatbot",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "80% high-ticket consultations miss hoti hain kyunki aapka reply time 10 minute se zyaada hai!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "CHAT",
+    "status": "pending"
+  },
+  {
+    "day": 9,
+    "topic": "Machinery Manufacturer Dealer CRM",
+    "service_category": "Custom CRM",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Dekhiye live demo: 500+ dealers ki orders aur follow-ups 1 custom dashboard par kaise control hote hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "DEALER",
+    "status": "pending"
+  },
+  {
+    "day": 10,
+    "topic": "Global Export B2B Ranking Strategy",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Overseas buyers Google par aapki category search kar rahe hain, par aap pehle page par kyun nahi ho?",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "GLOBAL",
+    "status": "pending"
+  },
+  {
+    "day": 11,
+    "topic": "Real Estate Mobile App Booking",
+    "service_category": "Mobile App",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Paper site-visit registers se lekar 1-click mobile app booking system ka live transformation!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "APP",
+    "status": "pending"
+  },
+  {
+    "day": 12,
+    "topic": "Hardware Wholesale Order Automation",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "Manual order entry person missing quotes deliver kar raha hai, month end me lakhoon ka loss ho raha hai!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "LEAD",
+    "status": "pending"
+  },
+  {
+    "day": 13,
+    "topic": "Pharma Manufacturer Bulk Inquiry Voice",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Pharma distributors ki 3 sabse badi in-call queries miss karne ki vajah se deals reject ho jati hain!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "CALL",
+    "status": "pending"
+  },
+  {
+    "day": 14,
+    "topic": "International B2B Buyer Follow-Up CRM",
+    "service_category": "Custom CRM",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Excel sheets overseas buyers close nahi karti, automated timezone-based smart CRM follow-ups karti hain!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "BUYER",
+    "status": "pending"
+  },
+  {
+    "day": 15,
+    "topic": "Local Business High Converting Website",
+    "service_category": "Website Dev",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Ye 3 website flaws aapke Google Ads budget ko bina lead generate kiye zero kar rahe hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "AUDIT",
+    "status": "pending"
+  },
+  {
+    "day": 16,
+    "topic": "Textile Manufacturer WhatsApp Catalog Engine",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "60% fabric inquiry follow-ups drop ho jaate hain agar instant WhatsApp catalog na bheja jaye!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "BULK",
+    "status": "pending"
+  },
+  {
+    "day": 17,
+    "topic": "Supplier B2B SEO Ranking Secrets",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Sirf IndiaMART par dependent rehna risky hai, Google & Perplexity AI search se organic bulk orders lao!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "RANK",
+    "status": "pending"
+  },
+  {
+    "day": 18,
+    "topic": "Coaching Institute Instagram Automation",
+    "service_category": "IG Automation",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Kya aapka admission desk har student ko 30 seconds ke andar automated syllabus PDF bhej raha hai?",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "REELS",
+    "status": "pending"
+  },
+  {
+    "day": 19,
+    "topic": "Packaging Manufacturer Smart AI Chatbot",
+    "service_category": "AI Chatbot",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Manual MOQ pricing calculations vs instant custom packaging AI quote generator!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "BOT",
+    "status": "pending"
+  },
+  {
+    "day": 20,
+    "topic": "Export Trade Show AI Voice Assistant",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Suno kaise humara AI Voice Assistant export trade show leads ko accent switch karke call karta hai!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "SPEECH",
+    "status": "pending"
+  },
+  {
+    "day": 21,
+    "topic": "FMCG Supplier Mobile Ordering App",
+    "service_category": "Mobile App",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "B2B dealers 1-click app se stock reorder karte hain, live process dekhiye screen par!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "B2B",
+    "status": "pending"
+  },
+  {
+    "day": 22,
+    "topic": "D2C Brand Multi-Channel Custom CRM",
+    "service_category": "Custom CRM",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "3 lag alag SaaS tools ka ₹50,000 billing band karo, 1 custom CRM me operational cost aadhi karo!",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "SCALE",
+    "status": "pending"
+  },
+  {
+    "day": 23,
+    "topic": "Electronics Manufacturer Mobile App Catalog",
+    "service_category": "Mobile App",
+    "hook_formula": "Contrarian Myth-Buster",
+    "hook_angle": "Printed product catalogs obsolete ho chuke hain, dealers ab custom mobile catalog app expect karte hain!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "CATALOG",
+    "status": "pending"
+  },
+  {
+    "day": 24,
+    "topic": "Exporter Timezone Automated Broadcasts",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "Raat bhar pending international queries ka tension vs subah uthte hi 5 closing confirmations!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "TIMEOFF",
+    "status": "pending"
+  },
+  {
+    "day": 25,
+    "topic": "Wholesale Trader IG Auto DM Strategy",
+    "service_category": "IG Automation",
+    "hook_formula": "Shock Stat / Revenue Leak",
+    "hook_angle": "Instagram Par 65% wholesale comments me 'Price Please' pooch kar log rival suppliers par shift hote hain!",
+    "recommended_world": "pastel_viral_mesh",
+    "cta_keyword": "DM",
+    "status": "pending"
+  },
+  {
+    "day": 26,
+    "topic": "Plastics Manufacturer AI Search Dominance",
+    "service_category": "SEO & AI Search",
+    "hook_formula": "Hidden Cost / Invoice Shock",
+    "hook_angle": "Google Ads par har month ₹1 Lakh jalane ke bajaye permanent AI search organic leads set karo!",
+    "recommended_world": "google_search_radar",
+    "cta_keyword": "SEARCH",
+    "status": "pending"
+  },
+  {
+    "day": 27,
+    "topic": "Healthcare Clinic AI Voice Appointment",
+    "service_category": "AI Voice Assistant",
+    "hook_formula": "Direct Challenge / Pattern Interrupt",
+    "hook_angle": "Aapka reception staff busy lines par Kitni patient calls drop kar raha hai, jaante ho?",
+    "recommended_world": "dark_neon_saas",
+    "cta_keyword": "VOICE",
+    "status": "pending"
+  },
+  {
+    "day": 28,
+    "topic": "Furniture Manufacturer Dealer Follow-up",
+    "service_category": "Custom CRM",
+    "hook_formula": "3 Costly Mistakes",
+    "hook_angle": "Furniture manufacturing units me dealer pipeline follow-up miss karne ki 3 sabse badi galtiyan!",
+    "recommended_world": "isometric_invoice",
+    "cta_keyword": "FACTORY",
+    "status": "pending"
+  },
+  {
+    "day": 29,
+    "topic": "Industrial Goods Instant WhatsApp Quote",
+    "service_category": "WhatsApp Automation",
+    "hook_formula": "Live Product Demo Hook",
+    "hook_angle": "Watch live: Custom dimensions enter karte hi WhatsApp par instant PDF quote receive ho jata hai!",
+    "recommended_world": "blueprint_whatsapp",
+    "cta_keyword": "INQUIRY",
+    "status": "pending"
+  },
+  {
+    "day": 30,
+    "topic": "Full Business AI Automation Blueprint",
+    "service_category": "Website Dev",
+    "hook_formula": "Before vs After Transformation",
+    "hook_angle": "100% manual business operations vs Saddu.com full-stack AI automation ecosystem!",
+    "recommended_world": "infinite_canvas",
+    "cta_keyword": "SADDU",
+    "status": "pending"
+  }
+]
