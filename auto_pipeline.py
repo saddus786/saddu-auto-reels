@@ -379,7 +379,7 @@ def _studio_master_voice(in_audio: Path, out_wav: Path) -> None:
     af = (
         "highpass=f=65,"
         "equalizer=f=145:width_type=h:width=110:g=4.2,"
-        "equalizer=f=3800:width_type=h:width=1200:g=-1.2,"
+        "atempo=1.04,equalizer=f=3200:width_type=h:width=1100:g=1.6,"
         "equalizer=f=8500:width_type=h:width=3000:g=2.4,"
         "acompressor=threshold=-20dB:ratio=2.8:attack=6:release=85:makeup=2.2,"
         "loudnorm=I=-15:TP=-1.5:LRA=7"
@@ -396,9 +396,9 @@ def _one_shot_gemini_human_tts(spoken_lines: list[str], out_raw: Path) -> bool:
         return False
     voice_name = os.environ.get("GEMINI_TTS_VOICE", "Charon" if VOICE_GENDER == "male" else "Aoede")
     style_dir = (
-        "Ultra-smooth, velvety, deep luxury Indian male brand-film narrator, rich baritone chest resonance, magnetic confident charm, intimate close-mic studio warmth, crisp natural Indian Hindi accent, persuasive scroll-stopping delivery"
+        "High-energy, super excited, urgent and charismatic Indian male commercial ad narrator, punchy enthusiastic hooks, magnetic fast-paced sales closer energy, crisp natural Indian Hindi accent, close-mic studio clarity that makes viewers call immediately"
         if VOICE_GENDER == "male"
-        else "Silky, warm, captivating luxury Indian female commercial narrator, velvety smooth close-mic studio tone, alluring confident charm, crisp natural Indian Hindi accent, magnetic high-trust brand-film delivery"
+        else "High-energy, super excited, vibrant and captivating Indian female commercial ad narrator, enthusiastic scroll-stopping hook delivery, bright charismatic urgency, silky close-mic studio clarity, crisp natural Indian Hindi accent that drives instant inquiries"
     )
     full_transcript = " <short pause> ".join(spoken_lines)
     for model in [os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"), "gemini-3.8-flash-lite-tts"]:
