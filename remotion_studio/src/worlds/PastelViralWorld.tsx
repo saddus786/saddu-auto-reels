@@ -73,7 +73,15 @@ export const PastelViralWorld: React.FC<{ props: ReelProps; sc: SceneSpec; idx: 
       <div style={{ width: 960, transform: `${tilt} scale(${0.86 + 0.14 * spr})` }}>
         <div style={{ fontSize: 64, fontWeight: 900, textAlign: 'center', marginBottom: 24 }}>{sc.headline}</div>
         <div style={{ background: '#ffffff', borderRadius: 42, padding: 42, boxShadow: '0 34px 90px rgba(15,23,42,0.16)' }}>
-          <div style={{ fontSize: 32, fontWeight: 900, color: '#7c3aed', marginBottom: 24 }}>📅 7-Day Automated Sales Engine</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <span style={{ fontSize: 30, fontWeight: 900, color: '#7c3aed' }}>📅 7-Day Automated Sales Engine</span>
+            <span style={{ background: '#ede9fe', color: '#6d28d9', padding: '6px 16px', borderRadius: 999, fontSize: 20, fontWeight: 900 }}>Automated Timeline</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+            {['#7c3aed', '#f97316', '#2563eb', '#10b981'].map((c, ci) => (
+              <div key={ci} style={{ flex: ci === 0 ? 1.4 : 1, height: 18, borderRadius: 999, background: c, opacity: p > ci * 0.15 ? 1 : 0.25 }} />
+            ))}
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 12, marginBottom: 26 }}>
             {days.map((d, k) => {
               const cs = spring({ frame: Math.max(0, sceneFrame - k * 4), fps, config: { damping: 12, stiffness: 220 } });

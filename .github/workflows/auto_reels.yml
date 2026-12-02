@@ -1,9 +1,9 @@
-name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v20)
+name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v22)
 
 on:
   schedule:
     # Runs 4 times daily at peak Indian IST hours: 10 AM, 2 PM, 6 PM, 9 PM IST (~120 Reels/month, 100% Free!)
-    - cron: '17 1,2,3,5,6,8,9,11,12,14,15,17 * * *'
+    - cron: '30 1,2,3,5,6,8,9,11,12,14,15,17 * * *'
 
   workflow_dispatch:
     inputs:
@@ -47,6 +47,8 @@ on:
           - 'blueprint_whatsapp'
           - 'pastel_viral_mesh'
           - 'isometric_invoice'
+          - 'workflow_radar_matrix'
+          - 'editorial_grid_3d'
           - 'infinite_canvas'
       custom_topic:
         description: 'Optional custom topic (leave blank for automatic viral trend)'
@@ -58,6 +60,19 @@ on:
         required: false
         default: ''
         type: string
+      reference_reel_url:
+        description: 'Optional direct MP4 URL of any Reel to clone & rebrand for Saddu.com'
+        required: false
+        default: ''
+        type: string
+      clone_audio_mode:
+        description: 'When cloning a reference Reel: rebrand voice or keep extracted audio'
+        required: false
+        default: 'rebrand_saddu_voice'
+        type: choice
+        options:
+          - 'rebrand_saddu_voice'
+          - 'keep_reference_audio'
 
 permissions:
   contents: write
@@ -145,6 +160,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           CUSTOM_TOPIC: ${{ github.event.inputs.custom_topic || '' }}
           CUSTOM_SCRIPT: ${{ github.event.inputs.custom_script || '' }}
+          REFERENCE_REEL_URL: ${{ github.event.inputs.reference_reel_url || '' }}
+          CLONE_AUDIO_MODE: ${{ github.event.inputs.clone_audio_mode || 'rebrand_saddu_voice' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python3 auto_pipeline.py --dry-run

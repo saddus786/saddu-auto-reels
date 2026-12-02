@@ -51,7 +51,7 @@ def pick_scene_module(idx: int, total: int, sc: dict, used: set[str], last_mod: 
 
     rules = [
         ("missed_leads_inbox", ("मिस", "भूल", "miss", "leak", "lost", "delay", "slow", "परेशान", "नुकसान", "problem")),
-        ("mobile_app_storefront", ("android", "ios", "mobile app", "ऐप", "app ", "एप्लिकेशन", "direct order", "commission", "कमीशन", "brand value", "repeat")),
+        ("mobile_app_storefront", ("android", "ios", "mobile app", "ऐप", "एप्लिकेशन", "direct order", "brand app")),
         ("crm_kanban_pipeline", ("पाइपलाइन", "pipeline", "ट्रैकिंग", "tracking", "kanban", "crm", "सी आर एम")),
         ("whatsapp_live_chat", ("whatsapp", "व्हाट्सऐप", "फॉलोअप", "follow-up", "followup", "chat", "मैसेज", "reply")),
         ("call_reminder_board", ("रिमाइंडर", "reminder", "टास्क", "task", "टीम", "team", "मैनेज", "schedule")),

@@ -14,6 +14,8 @@ import { DarkNeonWorld } from './worlds/DarkNeonWorld';
 import { BlueprintWhatsAppWorld } from './worlds/BlueprintWhatsAppWorld';
 import { GoogleAndIsometricWorld } from './worlds/GoogleAndIsometricWorld';
 import { DynamicStoryWorld, ThemePalette } from './worlds/DynamicStoryWorld';
+import { WorkflowRadarWorld } from './worlds/WorkflowRadarWorld';
+import { EditorialGrid3DWorld } from './worlds/EditorialGrid3DWorld';
 
 export interface IconItem {
   key: string;
@@ -126,6 +128,20 @@ const WORLD_BG: Record<string, { bg: string; isDark: boolean; acc1: string; acc2
     acc2: '#10b981',
     wipeColors: ['#2563eb', '#ef4444', '#10b981', '#1d4ed8', '#2563eb'],
   },
+  editorial_grid_3d: {
+    bg: 'radial-gradient(at 20% 20%, #dbeafe 0px, transparent 52%), radial-gradient(at 80% 80%, #e0e7ff 0px, transparent 55%), #f8fafc',
+    isDark: false,
+    acc1: '#2563eb',
+    acc2: '#10b981',
+    wipeColors: ['#2563eb', '#0f172a', '#10b981', '#2563eb', '#f97316'],
+  },
+  workflow_radar_matrix: {
+    bg: 'radial-gradient(at 15% 15%, #e0f2fe 0px, transparent 52%), radial-gradient(at 85% 80%, #fce7f3 0px, transparent 55%), #f8fafc',
+    isDark: false,
+    acc1: '#2563eb',
+    acc2: '#10b981',
+    wipeColors: ['#2563eb', '#10b981', '#0f172a', '#7c3aed', '#2563eb'],
+  },
   isometric_invoice: {
     bg: 'radial-gradient(circle at 50% 30%, #172554 0%, #060b1d 80%)',
     isDark: true,
@@ -219,6 +235,12 @@ export const SadduMasterReel: React.FC<ReelProps> = (props) => {
     const useDynamicMid = idx >= 3 && idx < scenes.length - 2;
     if (props.styleMode === 'dynamic_storyboard' || !WORLD_BG[props.styleMode] || useDynamicMid) {
       return <DynamicStoryWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} theme={dynTheme} headColor={world.isDark ? '#ffffff' : dynTheme.text} />;
+    }
+    if (props.styleMode === 'editorial_grid_3d') {
+      return <EditorialGrid3DWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} />;
+    }
+    if (props.styleMode === 'workflow_radar_matrix') {
+      return <WorkflowRadarWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} />;
     }
     if (props.styleMode === 'pastel_viral_mesh') {
       return <PastelViralWorld props={props} sc={sc} idx={idx} p={p} t={t} sceneFrame={sceneFrame} fps={fps} />;

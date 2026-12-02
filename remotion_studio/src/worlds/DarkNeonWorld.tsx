@@ -103,7 +103,21 @@ export const DarkNeonWorld: React.FC<{ props: ReelProps; sc: SceneSpec; idx: num
           <circle cx="130" cy="130" r="100" stroke="#ff4d4f" strokeWidth="18" fill="none" strokeLinecap="round" strokeDasharray="628" strokeDashoffset={ringOff} transform="rotate(-90 130 130)" />
           <text x="130" y="148" textAnchor="middle" fill="#ffffff" fontSize="78" fontWeight="900">{sec}s</text>
         </svg>
-        <div style={{ fontSize: 32, fontWeight: 900, color: '#4ade80', marginBottom: 22 }}>INSTANT RESPONSE • 3X CONVERSIONS</div>
+        <div style={{ fontSize: 30, fontWeight: 900, color: '#4ade80', marginBottom: 18 }}>INSTANT RESPONSE • 3X CONVERSIONS</div>
+        {/* Animated Score Bars (Hook & Conversion Score) */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 18, textAlign: 'left' }}>
+          {[{ l: 'Response Speed', v: 96 }, { l: 'Lead Capture', v: 94 }].map((bar, bi) => (
+            <div key={bi} style={{ background: '#161b29', borderRadius: 14, padding: '12px 16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 18, fontWeight: 900, marginBottom: 6 }}>
+                <span style={{ color: '#cbd5e1' }}>{bar.l}</span>
+                <span style={{ color: '#ff4d4f' }}>{Math.round(bar.v * Math.min(1, p * 1.4))}%</span>
+              </div>
+              <div style={{ height: 8, background: '#1e293b', borderRadius: 999, overflow: 'hidden' }}>
+                <div style={{ width: `${Math.round(bar.v * Math.min(1, p * 1.4))}%`, height: '100%', background: '#ff4d4f', borderRadius: 999 }} />
+              </div>
+            </div>
+          ))}
+        </div>
         <div style={{ display: 'flex', gap: 16 }}>
           {items.slice(0, 3).map((it, k) => (
             <div key={k} style={{ flex: 1, background: '#161b29', border: '2px solid #10b981', borderRadius: 20, padding: '22px 12px', fontSize: 24, fontWeight: 900 }}>✓ {it}</div>

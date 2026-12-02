@@ -36,6 +36,7 @@ from remotion_renderer import render_with_remotion
 from instagram_publisher import InstagramReelsPublisher
 from cover_generator import generate_reel_cover
 from social_cross_poster import publish_facebook_reel, publish_youtube_short
+from reference_cloner import download_and_extract_reference, analyze_reference_reel_to_plan, build_timing_from_reference_audio
 
 load_dotenv()
 
@@ -54,6 +55,8 @@ NICHE = os.environ.get(
     "Website Development, Custom CRM, WhatsApp & Instagram Automation, AI Chatbots, AI Voice Assistants, SEO, Mobile Apps & Full AI Business Automation",
 )
 CUSTOM_TOPIC = os.environ.get("CUSTOM_TOPIC", "").strip()
+REFERENCE_REEL_URL = os.environ.get("REFERENCE_REEL_URL", "").strip()
+CLONE_AUDIO_MODE = os.environ.get("CLONE_AUDIO_MODE", "rebrand_saddu_voice").strip().lower()
 CUSTOM_SCRIPT = os.environ.get("CUSTOM_SCRIPT", "").strip()
 # Auto-detect if user pasted a full multi-sentence script into custom_topic
 if not CUSTOM_SCRIPT and CUSTOM_TOPIC and (len(CUSTOM_TOPIC.split()) >= 12 or "\n" in CUSTOM_TOPIC or "।" in CUSTOM_TOPIC):
@@ -561,7 +564,7 @@ def delete_from_hostinger_ftp(filenames: list[str]) -> None:
         for fn in set(filenames) | {f for f in ftp.nlst() if f.startswith(("reel_", "cover_")) and f.endswith((".mp4", ".jpg"))}:
             try:
                 ftp.delete(fn)
-                print(f"[FTP Cleanup] Deleted {fn} from Hostinger (storage stays clean!)")
+                print(f"[FTP Cleanup] Deleted {fn} from Hostinger (storage stays 0 MB!)")
             except Exception as e:
                 print(f"[FTP Cleanup] Could not delete {fn}: {e}")
         ftp.quit()
@@ -577,18 +580,32 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     used_topics = _load_list(TOPICS_FILE)
     used_themes = _load_list(THEMES_FILE)
 
-    print(f"[{run_id}] 1/7 Checking 30-Day Marketing Brain Calendar & live viral trends...")
-    calendar_slot = None if (CUSTOM_TOPIC or CUSTOM_SCRIPT) else pop_next_calendar_slot(CALENDAR_FILE, NICHE, BRAND_NAME, audit_notes)
-    trend_notes = fetch_viral_trend_angles(NICHE, used_topics)
+    if REFERENCE_REEL_URL:
+        print(f"[{run_id}] 1/7 Reference Reel Cloner active -> extracting audio & matching style...")
+        _, ref_mp3 = download_and_extract_reference(REFERENCE_REEL_URL, proj)
+        plan = analyze_reference_reel_to_plan(ref_mp3, BRAND_NAME, BRAND_PHONE, BRAND_HANDLE)
+        (proj / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+        theme_name = plan.get("recommended_world", "pastel_viral_mesh")
+        calendar_slot = None
+        if CLONE_AUDIO_MODE == "keep_reference_audio":
+            print(f"[{run_id}] 3/7 Using extracted reference audio track directly with Saddu.com branding...")
+            timing = build_timing_from_reference_audio(ref_mp3, plan, proj)
+        else:
+            print(f"[{run_id}] 3/7 Generating rebranded Saddu.com excited voiceover ({VOICE_GENDER})...")
+            timing = generate_voiceover_and_timing(plan, proj)
+    else:
+        print(f"[{run_id}] 1/7 Checking 30-Day Marketing Brain Calendar & live viral trends...")
+        calendar_slot = None if (CUSTOM_TOPIC or CUSTOM_SCRIPT) else pop_next_calendar_slot(CALENDAR_FILE, NICHE, BRAND_NAME, audit_notes)
+        trend_notes = fetch_viral_trend_angles(NICHE, used_topics)
 
-    print(f"[{run_id}] 2/7 AI Creative Director designing fresh topic, theme & sales script...")
-    plan = generate_creative_brief(used_topics, used_themes, trend_notes, audit_notes, calendar_slot=calendar_slot)
-    (proj / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-    theme_name = plan.get("visual_direction", {}).get("theme_name", "Custom AI Theme")
-    print(f"[{run_id}] Topic: {plan['topic']} | Theme: {theme_name} | CTA: {plan['cta_keyword']}")
+        print(f"[{run_id}] 2/7 AI Creative Director designing fresh topic, theme & sales script...")
+        plan = generate_creative_brief(used_topics, used_themes, trend_notes, audit_notes, calendar_slot=calendar_slot)
+        (proj / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+        theme_name = plan.get("visual_direction", {}).get("theme_name", "Custom AI Theme")
+        print(f"[{run_id}] Topic: {plan['topic']} | Theme: {theme_name} | CTA: {plan['cta_keyword']}")
 
-    print(f"[{run_id}] 3/7 Generating locked single-voice Hindi voiceover ({VOICE_GENDER})...")
-    timing = generate_voiceover_and_timing(plan, proj)
+        print(f"[{run_id}] 3/7 Generating locked single-voice Hindi voiceover ({VOICE_GENDER})...")
+        timing = generate_voiceover_and_timing(plan, proj)
     print(f"[{run_id}] Audio ready: {timing['duration_s']:.2f}s ({timing['n_frames']} frames @ 30fps)")
 
     print(f"[{run_id}] 4/7 Mixing upbeat 118-BPM sidechain-ducked BGM + synced SFX...")
@@ -619,12 +636,16 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         "blueprint_whatsapp",
         "google_search_radar",
         "isometric_invoice",
+        "workflow_radar_matrix",
+        "editorial_grid_3d",
         "infinite_canvas",
     ]
     if RENDER_STYLE == "ai_from_scratch":
         chosen_engine = "ai_from_scratch"
     elif RENDER_STYLE == "auto_dynamic":
-        if CUSTOM_SCRIPT:
+        if REFERENCE_REEL_URL and plan.get("recommended_world") in ALL_ANIMATED_WORLDS:
+            chosen_engine = plan["recommended_world"]
+        elif CUSTOM_SCRIPT:
             chosen_engine = "dynamic_storyboard"
         else:
             topic_blob = " ".join([
@@ -639,6 +660,8 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
                 chosen_engine = "blueprint_whatsapp"
             elif any(k in topic_blob for k in ("salary", "सैलरी", "invoice", "commission", "कमीशन", "₹", "खर्च", "cost", "65,000")) and "isometric_invoice" not in recent_w:
                 chosen_engine = "isometric_invoice"
+            elif any(k in topic_blob for k in ("agent", "workflow", "radar", "competitor", "b2b", "funnel", "automation")) and "workflow_radar_matrix" not in recent_w:
+                chosen_engine = "workflow_radar_matrix"
             elif any(k in topic_blob for k in ("app", "android", "ios", "crm", "सीआरएम", "pipeline", "factory", "export")) and "dynamic_storyboard" not in recent_w:
                 chosen_engine = "dynamic_storyboard"
             else:
@@ -743,9 +766,11 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         result = pub.publish_reel(video_url=video_url, caption=plan["caption"], cover_url=cover_url)
         print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
 
+        # Cross-post same MP4 to Facebook Reels + YouTube Shorts (gracefully skips if optional secrets unset)
         publish_facebook_reel(video_url=video_url, caption=plan["caption"])
         publish_youtube_short(local_mp4=final_mp4, title=f"{plan['topic']} | {BRAND_NAME}", description=plan["caption"])
     finally:
+        # ALWAYS auto-delete MP4 & Cover from Hostinger FTP (even on error) so hosting stays 0 MB!
         delete_from_hostinger_ftp([mp4_name, cov_name])
 
     # Record performance metadata for 7-day self-tuning

@@ -23,6 +23,63 @@ export const GoogleAndIsometricWorld: React.FC<{
   if (idx === props.scenes.length - 1) return <SharedBrandOutro props={props} t={t} sceneFrame={sceneFrame} fps={fps} acc1="#3b82f6" acc2="#10b981" isDark={false} />;
   if (idx === props.scenes.length - 2) return <SharedCommentCard props={props} sc={sc} p={p} sceneFrame={sceneFrame} fps={fps} acc1="#3b82f6" acc2="#10b981" isDark={false} />;
 
+  if (mode === 'isometric' && idx === 0) {
+    // Blizmatt Signature Scene 1: 5-Phone Fan + Save Bookmark Action
+    const cards = [
+      { title: 'Factory CRM', col: '#1e3a8a', rot: -14, x: -240, y: 36 },
+      { title: 'WhatsApp AI', col: '#ea580c', rot: -7, x: -120, y: 16 },
+      { title: props.service, col: '#0f172a', rot: 0, x: 0, y: 0 },
+      { title: 'Export SEO', col: '#16a34a', rot: 7, x: 120, y: 16 },
+      { title: '3X Sales', col: '#7c3aed', rot: 14, x: 240, y: 36 },
+    ];
+    return (
+      <div style={{ width: 960, transform: `${tilt} scale(${0.86 + 0.14 * spr})`, textAlign: 'center' }}>
+        <div style={{ fontSize: 64, fontWeight: 900, marginBottom: 24, lineHeight: 1.12 }}>{sc.headline}</div>
+        <div style={{ position: 'relative', height: 420, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {cards.map((c, k) => {
+            const cs = spring({ frame: Math.max(0, sceneFrame - k * 4), fps, config: { damping: 12, stiffness: 200 } });
+            return (
+              <div key={k} style={{ position: 'absolute', width: 220, height: 340, borderRadius: 32, background: c.col, border: '6px solid #ffffff', color: '#fff', padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${c.x * cs}px) translateY(${c.y}px) rotate(${c.rot}deg) scale(${cs})`, boxShadow: '0 26px 55px rgba(0,0,0,0.42)', zIndex: k === 2 ? 5 : 4 - Math.abs(2 - k) }}>
+                <div style={{ fontSize: 16, fontWeight: 800, opacity: 0.85 }}>{props.brandName}</div>
+                <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.15 }}>{c.title}</div>
+                <div style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 12, padding: '8px 10px', fontSize: 16, fontWeight: 900 }}>LIVE AI ✓</div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 16, background: '#ffffff', color: '#0f172a', padding: '14px 32px', borderRadius: 999, fontSize: 26, fontWeight: 900, boxShadow: '0 18px 40px rgba(0,0,0,0.35)', transform: `scale(${slam})` }}>
+          <span>🔖 Saved to Growth Blueprint</span>
+          <span style={{ color: '#2563eb' }}>✓</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'isometric' && idx === 2) {
+    // Blizmatt Signature Scene 3: Exploded 3D Isometric Stack
+    const layers = [
+      { label: items[0] || 'WhatsApp AI Reply', badge: '2 SEC', col: '#2563eb' },
+      { label: items[1] || 'Smart CRM Sync', badge: 'AUTO', col: '#7c3aed' },
+      { label: items[2] || '3X Deal Closing', badge: 'LIVE ✓', col: '#10b981' },
+    ];
+    return (
+      <div style={{ width: 960, transform: `${tilt} scale(${0.86 + 0.14 * spr})` }}>
+        <div style={{ fontSize: 62, fontWeight: 900, textAlign: 'center', marginBottom: 24 }}>{sc.headline}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'center' }}>
+          {layers.map((ly, k) => {
+            const ls = spring({ frame: Math.max(0, sceneFrame - k * 8), fps, config: { damping: 12, stiffness: 200 } });
+            return (
+              <div key={k} style={{ width: 780, background: '#ffffff', color: '#0f172a', border: `4px solid ${ly.col}`, borderRadius: 28, padding: '26px 34px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transform: `perspective(900px) rotateX(10deg) translateY(${(1 - ls) * 45}px) scale(${ls})`, boxShadow: '0 24px 55px rgba(0,0,0,0.38)' }}>
+                <span style={{ fontSize: 32, fontWeight: 900 }}>⚡ {ly.label}</span>
+                <span style={{ background: ly.col, color: '#fff', padding: '10px 22px', borderRadius: 999, fontSize: 22, fontWeight: 900 }}>{ly.badge}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   if (mode === 'isometric' && idx === 1) {
     // Stacked Red Monthly Invoices slammed with BAND! (Exact Reference #5)
     return (
@@ -87,6 +144,42 @@ export const GoogleAndIsometricWorld: React.FC<{
               <div style={{ background: '#16a34a', color: '#fff', padding: 18, borderRadius: 16, textAlign: 'center', fontSize: 28, fontWeight: 900, transform: `scale(${1 + 0.05 * Math.sin(t * 14)})` }}>📞 Calling Competitor...</div>
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === 'google' && idx === 2) {
+    // Exact Reference #4 Scene 3: Dark Blue 4-Step Visibility Checklist
+    const steps = [
+      { title: 'Clear Title & Offer', pill: items[0] || 'B2B Manufacturer #1' },
+      { title: 'Buyer Search Words', pill: items[1] || 'Near Me • Export India' },
+      { title: 'Fast 1-Sec Loading', pill: 'Speed 99/100 ⚡' },
+      { title: 'Mobile-First Layout', pill: items[2] || 'Direct Call & WhatsApp' },
+    ];
+    return (
+      <div style={{ width: 960, transform: `${tilt} scale(${0.86 + 0.14 * spr})` }}>
+        <div style={{ fontSize: 62, fontWeight: 900, textAlign: 'center', marginBottom: 22 }}>{sc.headline}</div>
+        <div style={{ background: '#0b1c47', color: '#fff', border: '3px solid #2563eb', borderRadius: 42, padding: 38, boxShadow: '0 36px 90px rgba(0,0,0,0.48)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
+            <span style={{ background: '#2563eb', padding: '8px 18px', borderRadius: 14, fontSize: 26, fontWeight: 900 }}>4</span>
+            <span style={{ fontSize: 34, fontWeight: 900 }}>Google Visibility Checklist</span>
+          </div>
+          {steps.map((st, k) => {
+            const done = p > k * 0.22;
+            const rs = spring({ frame: Math.max(0, sceneFrame - k * 7), fps, config: { damping: 12, stiffness: 200 } });
+            return (
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#11265c', border: `2.5px solid ${done ? '#3b82f6' : '#1e3a8a'}`, borderRadius: 22, padding: '20px 26px', marginBottom: 14, transform: `translateX(${(1 - rs) * -40}px)`, opacity: rs }}>
+                <div>
+                  <div style={{ fontSize: 27, fontWeight: 900 }}>{st.title}</div>
+                  <div style={{ fontSize: 19, color: '#93c5fd', fontWeight: 700, marginTop: 4 }}>{st.pill}</div>
+                </div>
+                <div style={{ width: 46, height: 46, borderRadius: '50%', background: done ? '#2563eb' : '#1e293b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, fontWeight: 900 }}>
+                  {done ? '✓' : '…'}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
