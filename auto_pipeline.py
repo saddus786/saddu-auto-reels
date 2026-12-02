@@ -627,8 +627,23 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         if CUSTOM_SCRIPT:
             chosen_engine = "dynamic_storyboard"
         else:
-            fresh_worlds = [w for w in ALL_ANIMATED_WORLDS if w not in used_themes[-4:]] or ALL_ANIMATED_WORLDS
-            chosen_engine = random.choice(fresh_worlds)
+            topic_blob = " ".join([
+                plan.get("topic", ""),
+                plan.get("service_category", ""),
+                " ".join(sc.get("voiceover_hindi", "") for sc in plan.get("scenes", [])[:2]),
+            ]).lower()
+            recent_w = set(used_themes[-2:])
+            if any(k in topic_blob for k in ("seo", "google", "गूगल", "search", "not found", "ranking", "chatgpt")) and "google_search_radar" not in recent_w:
+                chosen_engine = "google_search_radar"
+            elif any(k in topic_blob for k in ("whatsapp", "व्हाट्सऐप", "chatbot", "चैटबॉट", "auto-reply", "reply")) and "blueprint_whatsapp" not in recent_w:
+                chosen_engine = "blueprint_whatsapp"
+            elif any(k in topic_blob for k in ("salary", "सैलरी", "invoice", "commission", "कमीशन", "₹", "खर्च", "cost", "65,000")) and "isometric_invoice" not in recent_w:
+                chosen_engine = "isometric_invoice"
+            elif any(k in topic_blob for k in ("app", "android", "ios", "crm", "सीआरएम", "pipeline", "factory", "export")) and "dynamic_storyboard" not in recent_w:
+                chosen_engine = "dynamic_storyboard"
+            else:
+                fresh_worlds = [w for w in ALL_ANIMATED_WORLDS if w not in used_themes[-4:]] or ALL_ANIMATED_WORLDS
+                chosen_engine = random.choice(fresh_worlds)
             _append_list(THEMES_FILE, chosen_engine)
     elif RENDER_STYLE == "dynamic_storyboard":
         chosen_engine = "dynamic_storyboard"
