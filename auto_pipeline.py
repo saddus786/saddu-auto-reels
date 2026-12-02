@@ -558,7 +558,7 @@ def delete_from_hostinger_ftp(filenames: list[str]) -> None:
         for part in remote_dir.split("/"):
             if part:
                 ftp.cwd(part)
-        for fn in filenames:
+        for fn in set(filenames) | {f for f in ftp.nlst() if f.startswith(("reel_", "cover_")) and f.endswith((".mp4", ".jpg"))}:
             try:
                 ftp.delete(fn)
                 print(f"[FTP Cleanup] Deleted {fn} from Hostinger (storage stays clean!)")
@@ -738,16 +738,15 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
     cover_url = upload_to_hostinger_ftp(cover_jpg, cov_name)
     print(f"[{run_id}] Public URLs ready -> MP4: {video_url} | Cover: {cover_url}")
 
-    pub = InstagramReelsPublisher()
-    result = pub.publish_reel(video_url=video_url, caption=plan["caption"], cover_url=cover_url)
-    print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
+    try:
+        pub = InstagramReelsPublisher()
+        result = pub.publish_reel(video_url=video_url, caption=plan["caption"], cover_url=cover_url)
+        print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
 
-    # Cross-post same MP4 to Facebook Reels + YouTube Shorts (gracefully skips if optional secrets unset)
-    publish_facebook_reel(video_url=video_url, caption=plan["caption"])
-    publish_youtube_short(local_mp4=final_mp4, title=f"{plan['topic']} | {BRAND_NAME}", description=plan["caption"])
-
-    # Auto-delete MP4 & Cover from Hostinger FTP so storage stays clean!
-    delete_from_hostinger_ftp([mp4_name, cov_name])
+        publish_facebook_reel(video_url=video_url, caption=plan["caption"])
+        publish_youtube_short(local_mp4=final_mp4, title=f"{plan['topic']} | {BRAND_NAME}", description=plan["caption"])
+    finally:
+        delete_from_hostinger_ftp([mp4_name, cov_name])
 
     # Record performance metadata for 7-day self-tuning
     _append_list(TOPICS_FILE, plan["topic"])
