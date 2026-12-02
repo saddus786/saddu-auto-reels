@@ -14,19 +14,17 @@ class InstagramReelsPublisher:
         self.access_token = access_token or os.environ["IG_ACCESS_TOKEN"]
 
     def check_daily_quota(self) -> dict:
-        """Query GET /{ig-user-id}/content_publishing_limit to check remaining 24h quota."""
         url = f"{GRAPH_BASE}/{self.ig_user_id}/content_publishing_limit"
-        resp = requests.get(
-            url,
-            params={"fields": "config,quota_usage", "access_token": self.access_token},
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json().get("data", [{}])[0]
-        return {
-            "used": data.get("quota_usage", 0),
-            "total": data.get("config", {}).get("quota_total", 50),
-        }
+        try:
+            resp = requests.get(url, params={"fields": "config,quota_usage", "access_token": self.access_token}, timeout=30)
+            if resp.status_code != 200:
+                print(f"[IG Quota] Non-fatal HTTP {resp.status_code}: {resp.text[:250]}")
+                return {"used": 0, "total": 50}
+            data = resp.json().get("data", [{}])[0]
+            return {"used": data.get("quota_usage", 0), "total": data.get("config", {}).get("quota_total", 50)}
+        except Exception as e:
+            print(f"[IG Quota] Skipped ({e})")
+            return {"used": 0, "total": 50}
 
     def create_reel_container(self, video_url: str, caption: str, share_to_feed: bool = True, cover_url: str | None = None) -> str:
         """Step 1: Create an IG Media Container for a Reel from a public HTTPS video_url."""
@@ -41,7 +39,8 @@ class InstagramReelsPublisher:
         if cover_url:
             payload["cover_url"] = cover_url
         resp = requests.post(url, data=payload, timeout=60)
-        resp.raise_for_status()
+        if resp.status_code != 200:
+            raise RuntimeError(f'IG /media error {resp.status_code}: {resp.text}')
         container_id = resp.json().get("id")
         if not container_id:
             raise RuntimeError(f"Failed to create IG container: {resp.text}")
