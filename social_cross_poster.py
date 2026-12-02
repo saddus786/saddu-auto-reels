@@ -86,7 +86,7 @@ def publish_youtube_short(local_mp4: Path, title: str, description: str) -> dict
             "snippet": {
                 "title": short_title,
                 "description": description + "\n\n#Shorts #SadduCom #BusinessAutomation",
-                "tags": ["Shorts", "Saddu.com", "WhatsApp Automation", "Website Development", "CRM", "SEO", "AI Automation"],
+                "tags": ["Shorts", "Saddu.com", "Manufacturers India", "Exporters India", "B2B CRM", "WhatsApp Automation", "Website Development India", "AI Voice Bot", "Business Automation", "SEO India"],
                 "categoryId": "28",
             },
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},

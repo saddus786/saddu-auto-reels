@@ -236,7 +236,7 @@ Return STRICT JSON only (no markdown fences) matching this exact schema:
       "ui_items": ["Short UI label 1", "Short UI label 2", "Short UI label 3"]
     }}
   ],
-  "caption": "High-converting Hinglish Instagram Reel caption with strong hook, bulleted value, Comment CTA ('Comment [KEYWORD]'), direct WhatsApp/Call CTA ({BRAND_NAME}, {BRAND_PHONE}), and 10 targeted Indian business hashtags."
+  "caption": "SEO-optimized Hinglish+English Instagram & YouTube caption: (1) Search-friendly 1-line hook containing exact buyer keywords (e.g. Manufacturer CRM, Export WhatsApp Automation, Business Website India, AI Voice Agent), (2) 3 crisp benefit bullets, (3) Comment CTA ('Comment [KEYWORD] for Free Demo'), (4) Direct Call/WhatsApp ({BRAND_NAME}, {BRAND_PHONE}), and (5) 12-15 high-intent Indian B2B SEO hashtags (#ManufacturersIndia #ExportersIndia #B2BAutomation #WhatsAppAutomation #CustomCRM #WebsiteDevelopmentIndia #DigitalMarketingIndia #SadduCom)."
 }}
 
 STRICT HIGH-CONVERSION DIRECT-RESPONSE COPYWRITING RULES:
