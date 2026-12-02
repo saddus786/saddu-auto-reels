@@ -767,7 +767,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "", audit_report: dict | 
         print(f"[{run_id}] LIVE ON INSTAGRAM! Media ID: {result['media_id']}")
 
         # Cross-post same MP4 to Facebook Reels + YouTube Shorts (gracefully skips if optional secrets unset)
-        publish_facebook_reel(video_url=video_url, caption=plan["caption"])
+        publish_facebook_reel(video_url=video_url, caption=plan["caption"], local_mp4=final_mp4)
         publish_youtube_short(local_mp4=final_mp4, title=f"{plan['topic']} | {BRAND_NAME}", description=plan["caption"])
     finally:
         # ALWAYS auto-delete MP4 & Cover from Hostinger FTP (even on error) so hosting stays 0 MB!

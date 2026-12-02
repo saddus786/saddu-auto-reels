@@ -9,7 +9,7 @@ import requests
 GRAPH_BASE = "https://graph.facebook.com/v22.0"
 
 
-def publish_facebook_reel(video_url: str, caption: str) -> dict | None:
+def publish_facebook_reel(video_url: str, caption: str, local_mp4: Path | None = None) -> dict | None:
     """Publishes Reel to a Facebook Page via Meta Page Reels API (optional secrets: FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN)."""
     page_id = os.environ.get("FB_PAGE_ID", "").strip()
     token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip()
@@ -28,12 +28,16 @@ def publish_facebook_reel(video_url: str, caption: str) -> dict | None:
         video_id = d1["video_id"]
         upload_url = d1.get("upload_url", f"https://rupload.facebook.com/video-upload/v22.0/{video_id}")
 
-        # Step 2: Hosted URL transfer
-        r2 = requests.post(
-            upload_url,
-            headers={"Authorization": f"OAuth {token}", "file_url": video_url},
-            timeout=120,
-        )
+        if local_mp4 and local_mp4.exists():
+            mp4_bytes = local_mp4.read_bytes()
+            r2 = requests.post(
+                upload_url,
+                headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(mp4_bytes))},
+                data=mp4_bytes,
+                timeout=180,
+            )
+        else:
+            r2 = requests.post(upload_url, headers={"Authorization": f"OAuth {token}", "file_url": video_url}, timeout=120)
         r2.raise_for_status()
 
         # Step 3: Publish Reel
