@@ -5,7 +5,7 @@
 - **AI Self-Coding Motion Engine**: Gemini writes a **100% custom 1080x1920 HTML/CSS/SVG animated Reel** tailored specifically to that voiceover (Live Google Search UI, WhatsApp Chat Simulation, CRM Pipelines, Checklists, Growth Charts, Comment-to-DM Box, Saddu.com Contact Card).
 - **Auto-Verify + Auto-Repair**: Playwright tests `reel.html` before rendering — if there's any JS error, Gemini auto-repairs it (with a dynamic multi-theme fallback engine so GitHub Actions never fails).
 - **Exact Per-Scene Audio Sync**: Hybrid free TTS (Google Gemini TTS + Microsoft `edge-tts` backup) generates each scene's clip cleanly for millisecond-exact visual & Devanagari+English subtitle sync.
-- **Dual High-Converting CTA**: Comment keyword trigger (e.g. `"Comment 'AUDIT'"`) + branded **Saddu.com & 9953646502** end card.
+- **Dual High-Converting CTA**: Comment keyword trigger (e.g. `"Comment 'AUDIT'"`) + branded **Saddu.com** contact end card.
 
 ## How to Upgrade Your Existing `saddus786/saddu-auto-reels` Repo (macOS Terminal)
 1. Unzip `saddu_autonomous_reels_v2.zip` and copy all files into your local repo folder (replacing old files).
