@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Node / Remotion
+node_modules/
+remotion_studio/node_modules/
+remotion_studio/out/
+remotion_studio/build/
+
+# Generated media & temp artifacts
+*.mp4
+*.mov
+*.wav
+*.mp3
+output/
+tmp/
+.cache/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
