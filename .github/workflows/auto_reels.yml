@@ -1,9 +1,9 @@
-name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v22)
+name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v23)
 
 on:
   schedule:
-    # Runs 4 times daily at peak Indian IST hours: 10 AM, 2 PM, 6 PM, 9 PM IST (~120 Reels/month, 100% Free!)
-    - cron: '30 1,2,3,5,6,8,9,11,12,14,15,17 * * *'
+    # Runs 4 times daily at peak Indian IST hours (from IG audit): 10 AM, 3 PM, 7 PM, 11 PM IST (~120 Reels/month, fits Free tier!)
+    - cron: '30 4,9,13,17 * * *'
 
   workflow_dispatch:
     inputs:
@@ -84,7 +84,7 @@ concurrency:
 jobs:
   generate-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -134,8 +134,10 @@ jobs:
       - name: Audit IG, Hunt Trends, Render Reel & Publish
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: 'gemini-3.5-flash'
-          GEMINI_CODE_MODEL: 'gemini-3.5-flash'
+          GEMINI_MODEL: 'gemini-3.5-flash-lite'
+          GEMINI_CODE_MODEL: 'gemini-3.5-flash-lite'
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           TTS_ENGINE: 'gemini'
           USE_REMOTION: 'true'
           VOICE_GENDER: ${{ github.event.inputs.voice_gender || 'female' }}
@@ -183,13 +185,14 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Save topic history, theme history & IG audit report
-        if: success()
+      - name: Save topic history, theme history, world history & IG audit report
+        if: always()
         run: |
           git config user.name "Saddu Auto Reels Bot"
           git config user.email "bot@saddu.com"
           git add used_topics.json used_themes.json performance_log.json content_calendar_30d.json
+          [ -f used_worlds.json ] && git add used_worlds.json || true
           [ -f ig_audit_report.json ] && git add ig_audit_report.json || true
-          git diff --staged --quiet || git commit -m "chore: update published topics, themes & IG audit"
+          git diff --staged --quiet || git commit -m "chore: update published topics, themes, worlds & IG audit"
           git pull --no-rebase -X ours origin main || true
           git push origin HEAD:main || true
