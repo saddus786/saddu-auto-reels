@@ -1,14 +1,10 @@
-name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v24 FREE-TIER)
+name: Saddu.com AI Marketing Brain & Luxury Studio (FINAL v25 6x-DAILY)
 
 on:
   schedule:
-    # FREE-TIER SAFE SCHEDULE (GitHub Free Private Repo = 2,000 min/month):
-    # Avg run = ~4.5-5.5 min (single render, no blind retries, fast cache, smart artifact skip)
-    #   3 Reels/day =  93 runs/mo x 5 min = ~465 min/mo (23% of 2,000 min)
-    #   4 Reels/day = 124 runs/mo x 5 min = ~620 min/mo (31% of 2,000 min)  <-- ACTIVE
-    #   6 Reels/day = 186 runs/mo x 5 min = ~930 min/mo (46% of 2,000 min)
-    # Peak Indian IST hours (from IG audit): 10 AM, 3 PM, 7 PM, 11 PM IST
-    - cron: '30 4,9,13,17 * * *'
+    # 6 Reels/day at proven peak Indian IST hours (matches YouTube free quota = 6 Shorts/day max!):
+    # 10 AM, 12 PM, 3 PM (#1), 5 PM, 7 PM (#2), 11 PM (#3) IST | Public repo = ₹0 Unlimited Actions minutes!
+    - cron: '30 4,6,9,11,13,17 * * *'
 
   workflow_dispatch:
     inputs:
@@ -108,9 +104,8 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Cache Playwright Chromium (only when needed)
+      - name: Cache Playwright Chromium (needed for Cover Generator & HTML Engine)
         id: pw-cache
-        if: github.event.inputs.render_style == 'ai_from_scratch' || github.event.inputs.render_style == 'infinite_canvas'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -123,7 +118,7 @@ jobs:
           path: remotion_studio/node_modules
           key: remotion-nm-${{ runner.os }}-${{ hashFiles('remotion_studio/package.json') }}
 
-      - name: Fast Setup (Fonts, Python, Remotion & conditional Playwright)
+      - name: Fast Setup (Fonts, Python, Remotion & Playwright)
         run: |
           if ! fc-list :lang=hi 2>/dev/null | grep -qi noto; then
             sudo apt-get update -qq
@@ -132,10 +127,8 @@ jobs:
           fi
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -r requirements.txt -q
-          if [ "${{ github.event.inputs.render_style }}" = "ai_from_scratch" ] || [ "${{ github.event.inputs.render_style }}" = "infinite_canvas" ]; then
-            if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-              playwright install chromium --only-shell || playwright install chromium
-            fi
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install chromium --only-shell || playwright install chromium
           fi
           if [ "${{ steps.nm-cache.outputs.cache-hit }}" != "true" ]; then
             cd remotion_studio && npm install --no-audit --no-fund
