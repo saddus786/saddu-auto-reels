@@ -10,8 +10,31 @@ GRAPH_BASE = "https://graph.facebook.com/v22.0"
 
 class InstagramReelsPublisher:
     def __init__(self, ig_user_id: str | None = None, access_token: str | None = None):
-        self.ig_user_id = ig_user_id or os.environ["IG_USER_ID"]
-        self.access_token = access_token or os.environ["IG_ACCESS_TOKEN"]
+        self.ig_user_id = (ig_user_id or os.environ.get("IG_USER_ID", "")).strip()
+        self.access_token = (access_token or os.environ.get("IG_ACCESS_TOKEN", "")).strip()
+        if not self.ig_user_id or not self.access_token:
+            raise RuntimeError("Missing IG_USER_ID or IG_ACCESS_TOKEN")
+
+    def validate_token(self) -> tuple[bool, str, bool]:
+        """Fast pre-flight token check (<1s) so expired Meta tokens fail immediately without wasting render minutes.
+        Returns (ok, message, is_auth_error)."""
+        url = f"{GRAPH_BASE}/{self.ig_user_id}"
+        try:
+            resp = requests.get(
+                url,
+                params={"fields": "id,username", "access_token": self.access_token},
+                timeout=20,
+            )
+            if resp.status_code == 200:
+                uname = resp.json().get("username") or self.ig_user_id
+                return True, f"Valid IG token (@{uname})", False
+            body = resp.text[:350]
+            is_auth = resp.status_code in (400, 401) and (
+                '"code":190' in body or "OAuthException" in body or "access token" in body.lower()
+            )
+            return False, f"HTTP {resp.status_code}: {body}", is_auth
+        except Exception as e:
+            return False, f"Network check error: {e}", False
 
     def check_daily_quota(self) -> dict:
         url = f"{GRAPH_BASE}/{self.ig_user_id}/content_publishing_limit"
@@ -40,7 +63,7 @@ class InstagramReelsPublisher:
             payload["cover_url"] = cover_url
         resp = requests.post(url, data=payload, timeout=60)
         if resp.status_code != 200:
-            raise RuntimeError(f'IG /media error {resp.status_code}: {resp.text}')
+            raise RuntimeError(f"IG /media error {resp.status_code}: {resp.text}")
         container_id = resp.json().get("id")
         if not container_id:
             raise RuntimeError(f"Failed to create IG container: {resp.text}")
@@ -74,7 +97,8 @@ class InstagramReelsPublisher:
             data={"creation_id": container_id, "access_token": self.access_token},
             timeout=60,
         )
-        resp.raise_for_status()
+        if resp.status_code != 200:
+            raise RuntimeError(f"IG /media_publish error {resp.status_code}: {resp.text}")
         media_id = resp.json().get("id")
         if not media_id:
             raise RuntimeError(f"Failed to publish IG container: {resp.text}")

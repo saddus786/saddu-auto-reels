@@ -8,7 +8,7 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 import requests
 
-GRAPH_BASE = "https://graph.facebook.com/v21.0"
+GRAPH_BASE = "https://graph.facebook.com/v22.0"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
@@ -32,10 +32,24 @@ def run_instagram_audit(out_path: Path, perf_log_path: Path | None = None) -> di
             },
             timeout=30,
         )
-        r.raise_for_status()
+        if r.status_code != 200:
+            body = r.text[:300]
+            if '"code":190' in body or "OAuthException" in body:
+                print(
+                    "[IG Auditor] [AUTH ALERT] IG_ACCESS_TOKEN expired/invalidated! "
+                    "Regenerate a permanent System User Token in Meta Business Suite and update GitHub Secret IG_ACCESS_TOKEN. "
+                    f"Details: {body}"
+                )
+            else:
+                print(f"[IG Auditor] HTTP {r.status_code} fetching media list: {body}")
+            if out_path.exists():
+                return json.loads(out_path.read_text(encoding="utf-8"))
+            return {}
         media_list = r.json().get("data", [])
     except Exception as e:
         print(f"[IG Auditor] Could not fetch media list: {e}")
+        if out_path.exists():
+            return json.loads(out_path.read_text(encoding="utf-8"))
         return {}
 
     reels = []
@@ -102,7 +116,6 @@ def run_instagram_audit(out_path: Path, perf_log_path: Path | None = None) -> di
         reverse=True,
     )
 
-    # 7-Day Performance Tuning: correlate live IG metrics with engine & voice_gender from performance_log.json
     perf_map = {}
     if perf_log_path and perf_log_path.exists():
         try:

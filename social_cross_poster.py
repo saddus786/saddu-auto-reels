@@ -9,6 +9,30 @@ import requests
 GRAPH_BASE = "https://graph.facebook.com/v22.0"
 
 
+def validate_fb_token() -> tuple[bool, str, bool]:
+    """Fast pre-flight check for FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN.
+    Returns (ok, message, is_auth_error)."""
+    page_id = os.environ.get("FB_PAGE_ID", "").strip()
+    token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip()
+    if not page_id or not token:
+        return False, "FB_PAGE_ID / FB_PAGE_ACCESS_TOKEN not set", False
+    try:
+        r = requests.get(
+            f"{GRAPH_BASE}/{page_id}",
+            params={"fields": "id,name", "access_token": token},
+            timeout=20,
+        )
+        if r.status_code == 200:
+            return True, f"Valid FB Page token ({r.json().get('name') or page_id})", False
+        body = r.text[:350]
+        is_auth = r.status_code in (400, 401) and (
+            '"code":190' in body or "OAuthException" in body or "access token" in body.lower()
+        )
+        return False, f"HTTP {r.status_code}: {body}", is_auth
+    except Exception as e:
+        return False, f"Network check error: {e}", False
+
+
 def publish_facebook_reel(video_url: str, caption: str, local_mp4: Path | None = None) -> dict | None:
     """Publishes Reel to a Facebook Page via Meta Page Reels API (optional secrets: FB_PAGE_ID, FB_PAGE_ACCESS_TOKEN)."""
     page_id = os.environ.get("FB_PAGE_ID", "").strip()
@@ -23,7 +47,8 @@ def publish_facebook_reel(video_url: str, caption: str, local_mp4: Path | None =
             data={"upload_phase": "start", "access_token": token},
             timeout=45,
         )
-        r1.raise_for_status()
+        if r1.status_code != 200:
+            raise RuntimeError(f"FB start error HTTP {r1.status_code}: {r1.text[:350]}")
         d1 = r1.json()
         video_id = d1["video_id"]
         upload_url = d1.get("upload_url", f"https://rupload.facebook.com/video-upload/v22.0/{video_id}")
@@ -38,7 +63,8 @@ def publish_facebook_reel(video_url: str, caption: str, local_mp4: Path | None =
             )
         else:
             r2 = requests.post(upload_url, headers={"Authorization": f"OAuth {token}", "file_url": video_url}, timeout=120)
-        r2.raise_for_status()
+        if r2.status_code != 200:
+            raise RuntimeError(f"FB upload error HTTP {r2.status_code}: {r2.text[:350]}")
 
         # Step 3: Publish Reel
         r3 = requests.post(
@@ -52,7 +78,8 @@ def publish_facebook_reel(video_url: str, caption: str, local_mp4: Path | None =
             },
             timeout=60,
         )
-        r3.raise_for_status()
+        if r3.status_code != 200:
+            raise RuntimeError(f"FB finish error HTTP {r3.status_code}: {r3.text[:350]}")
         print(f"[CrossPost] LIVE ON FACEBOOK REELS! Video ID: {video_id}")
         return {"platform": "facebook_reels", "video_id": video_id}
     except Exception as e:
@@ -81,7 +108,8 @@ def publish_youtube_short(local_mp4: Path, title: str, description: str) -> dict
             },
             timeout=30,
         )
-        tr.raise_for_status()
+        if tr.status_code != 200:
+            raise RuntimeError(f"YT OAuth refresh HTTP {tr.status_code}: {tr.text[:300]}")
         access_token = tr.json()["access_token"]
 
         # Step 2: Start resumable upload
@@ -107,7 +135,8 @@ def publish_youtube_short(local_mp4: Path, title: str, description: str) -> dict
             data=json.dumps(meta),
             timeout=45,
         )
-        init.raise_for_status()
+        if init.status_code not in (200, 201):
+            raise RuntimeError(f"YT init upload HTTP {init.status_code}: {init.text[:300]}")
         upload_url = init.headers["Location"]
 
         # Step 3: Upload MP4 bytes
@@ -117,7 +146,8 @@ def publish_youtube_short(local_mp4: Path, title: str, description: str) -> dict
             data=mp4_bytes,
             timeout=240,
         )
-        up.raise_for_status()
+        if up.status_code not in (200, 201):
+            raise RuntimeError(f"YT upload HTTP {up.status_code}: {up.text[:300]}")
         vid = up.json().get("id")
         print(f"[CrossPost] LIVE ON YOUTUBE SHORTS! Video ID: {vid} (https://youtube.com/shorts/{vid})")
         return {"platform": "youtube_shorts", "video_id": vid}
