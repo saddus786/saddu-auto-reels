@@ -109,7 +109,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: playwright-v2-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
 
       - name: Cache Remotion node_modules
         id: nm-cache
@@ -127,9 +127,7 @@ jobs:
           fi
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -r requirements.txt -q
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-            playwright install chromium --only-shell || playwright install chromium
-          fi
+          playwright install chromium --only-shell || playwright install chromium
           if [ "${{ steps.nm-cache.outputs.cache-hit }}" != "true" ]; then
             cd remotion_studio && npm install --no-audit --no-fund
           fi
