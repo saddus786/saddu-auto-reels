@@ -37,7 +37,7 @@ from render_html_reel import verify_html_reel, render_html_to_mp4
 from remotion_renderer import render_with_remotion
 from instagram_publisher import InstagramReelsPublisher
 from cover_generator import generate_reel_cover
-from social_cross_poster import validate_fb_token, publish_facebook_reel, publish_youtube_short
+from social_cross_poster import validate_fb_token, validate_yt_token, publish_facebook_reel, publish_youtube_short
 from reference_cloner import download_and_extract_reference, analyze_reference_reel_to_plan, build_timing_from_reference_audio
 
 load_dotenv()
@@ -745,8 +745,13 @@ def delete_from_hostinger_ftp(filenames: list[str]) -> None:
 
 
 def validate_platforms_preflight() -> dict:
-    """Fast (<2s) pre-flight check so expired Meta tokens fail IMMEDIATELY without burning 15 min rendering!"""
-    status = {"ig_ok": False, "ig_msg": "", "ig_auth_err": False, "fb_ok": False, "fb_msg": "", "fb_auth_err": False, "yt_configured": False}
+    """Fast (<2s) pre-flight check so expired Meta/YouTube tokens fail IMMEDIATELY without burning render minutes!"""
+    status = {
+        "ig_ok": False, "ig_msg": "", "ig_auth_err": False,
+        "fb_ok": False, "fb_msg": "", "fb_auth_err": False,
+        "yt_ok": False, "yt_msg": "", "yt_auth_err": False,
+        "yt_configured": False,
+    }
     if os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip():
         try:
             pub = InstagramReelsPublisher()
@@ -760,12 +765,13 @@ def validate_platforms_preflight() -> dict:
     fb_ok, fb_msg, fb_auth = validate_fb_token()
     status.update({"fb_ok": fb_ok, "fb_msg": fb_msg, "fb_auth_err": fb_auth})
 
-    yt_ok = all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
-    status["yt_configured"] = yt_ok
+    yt_configured = all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+    yt_ok, yt_msg, yt_auth = validate_yt_token()
+    status.update({"yt_configured": yt_configured, "yt_ok": yt_ok, "yt_msg": yt_msg, "yt_auth_err": yt_auth})
 
     print(f"[PreFlight] IG: {'OK' if status['ig_ok'] else 'FAIL'} — {status['ig_msg']}")
     print(f"[PreFlight] FB: {'OK' if status['fb_ok'] else 'FAIL/SKIP'} — {status['fb_msg']}")
-    print(f"[PreFlight] YT: {'Configured' if yt_ok else 'Not set'}")
+    print(f"[PreFlight] YT: {'OK' if status['yt_ok'] else 'FAIL/SKIP'} — {status['yt_msg']}")
     return status
 
 
@@ -900,7 +906,7 @@ def run_once(dry_run: bool = False, audit_notes: str = "", preflight: dict | Non
         print(f"[{run_id}] FTP upload error: {e}")
 
     ig_res, fb_res, yt_res = None, None, None
-    ig_err, fb_err = "", ""
+    ig_err, fb_err, yt_err = "", "", ""
     try:
         if ftp_ok and (preflight is None or preflight.get("ig_ok", True)):
             try:
@@ -922,11 +928,16 @@ def run_once(dry_run: bool = False, audit_notes: str = "", preflight: dict | Non
             fb_err = f"Skipped (invalid/missing token): {preflight.get('fb_msg', '')}"
 
         # Independent YouTube Shorts publish (uses local MP4 directly!)
-        yt_res = publish_youtube_short(
-            local_mp4=final_mp4,
-            title=f"{plan['topic']} | {BRAND_NAME}",
-            description=plan["caption"],
-        )
+        if preflight is None or preflight.get("yt_ok", True):
+            yt_res = publish_youtube_short(
+                local_mp4=final_mp4,
+                title=f"{plan['topic']} | {BRAND_NAME}",
+                description=plan["caption"],
+            )
+            if not yt_res:
+                yt_err = "YouTube publish failed or skipped"
+        else:
+            yt_err = f"Skipped (invalid/missing token): {preflight.get('yt_msg', '')}"
     finally:
         if ftp_ok:
             delete_from_hostinger_ftp([mp4_name, cov_name])
@@ -957,11 +968,11 @@ def run_once(dry_run: bool = False, audit_notes: str = "", preflight: dict | Non
         f"- **World:** `{chosen_engine}` | **Theme:** `{chosen_theme_id}` | **Duration:** `{timing['duration_s']:.1f}s`\n"
         f"- **Instagram Reels:** {'✅ Published `' + str(ig_res['media_id']) + '`' if ig_res else '❌ ' + (ig_err[:180] or 'Failed')}\n"
         f"- **Facebook Reels:** {'✅ Published `' + str(fb_res['video_id']) + '`' if fb_res else '⚠️ ' + (fb_err[:180] or 'Skipped/Failed')}\n"
-        f"- **YouTube Shorts:** {'✅ Published `' + str(yt_res['video_id']) + '`' if yt_res else '⚠️ Skipped/Failed'}"
+        f"- **YouTube Shorts:** {'✅ Published `' + str(yt_res['video_id']) + '`' if yt_res else '⚠️ ' + (yt_err[:180] or 'Skipped/Failed')}"
     )
 
     if not any_published:
-        raise RuntimeError(f"No platform published! IG={ig_err} | FB={fb_err}")
+        raise RuntimeError(f"No platform published! IG={ig_err} | FB={fb_err} | YT={yt_err}")
     return {"run_id": run_id, "topic": plan["topic"], "world": chosen_engine, "theme": chosen_theme_id, "ig": ig_res, "fb": fb_res, "yt": yt_res}
 
 
@@ -972,14 +983,17 @@ if __name__ == "__main__":
     preflight = None
     if not dry:
         preflight = validate_platforms_preflight()
-        if not (preflight["ig_ok"] or preflight["fb_ok"] or preflight["yt_configured"]):
+        if not (preflight["ig_ok"] or preflight["fb_ok"] or preflight["yt_ok"]):
             msg = (
                 "### ❌ Pre-Flight Auth Check Failed — Rendering Aborted to Save Minutes!\n"
                 f"- **IG_ACCESS_TOKEN:** `{preflight['ig_msg'][:200]}`\n"
                 f"- **FB_PAGE_ACCESS_TOKEN:** `{preflight['fb_msg'][:200]}`\n"
-                f"- **YouTube Secrets:** `{'Configured' if preflight['yt_configured'] else 'Not set'}`\n\n"
-                "**Fix:** Generate a never-expiring **System User Token** in Meta Business Suite -> Settings -> System Users, "
-                "and update `IG_ACCESS_TOKEN` & `FB_PAGE_ACCESS_TOKEN` in GitHub Repository Secrets."
+                f"- **YT_REFRESH_TOKEN:** `{preflight['yt_msg'][:200]}`\n\n"
+                "**Fix:**\n"
+                "1. Generate a never-expiring **System User Token** in Meta Business Suite -> Settings -> System Users, "
+                "and update `IG_ACCESS_TOKEN` & `FB_PAGE_ACCESS_TOKEN` in GitHub Repository Secrets.\n"
+                "2. Regenerate `YT_REFRESH_TOKEN` and publish your Google OAuth Consent Screen to **In Production** "
+                "(so refresh tokens do not expire every 7 days)."
             )
             print(msg)
             _write_summary(msg)
